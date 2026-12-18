@@ -84,10 +84,10 @@ label.chk input{min-height:0;width:18px;height:18px;margin:0}
 <div id="ov"><div class="box" id="ovb"></div></div>
 <div id="cf" style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none;align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:360px;width:100%"><p id="cft" style="margin:0 0 12px"></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="cfn">やめる</button><button class="btn pri" id="cfy">はい</button></div></div></div>
 <div id="msg"></div>
+<script src="config.js"></script>
 <script>
-/* ▼▼▼ ここに Apps Script のデプロイで出た「/exec」で終わるURLを貼ってください ▼▼▼ */
-const API_URL='https://script.google.com/macros/s/AKfycbySEFrFb_v401242hbj6JDWQjE4jjpXcC0ydgcn-TmAjJooe3Dfl2rp6E-gljIYFoNG/exec';
-/* ▲▲▲ ここまで ▲▲▲ */
+/* Apps Script のURLは config.js に書きます（index.html は書きかえ不要） */
+const API_URL=String(window.API_URL||'');
 let KEY=String(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');
 const API_OK=/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL);
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
@@ -129,7 +129,7 @@ const topt=(sel,a=360,b=1380)=>times(a,b).map(t=>`<option ${t===sel?'selected':'
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const ask=t=>new Promise(res=>{const c=$('#cf');$('#cft').textContent=t;c.style.display='flex';const done=v=>{c.style.display='none';$('#cfy').onclick=$('#cfn').onclick=null;res(v)};$('#cfy').onclick=()=>done(true);$('#cfn').onclick=()=>done(false)});
 function msg(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',2600)}
-const run=async(fn,...a)=>{if(!API_OK)throw new Error('API_URL が設定されていません');let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[KEY,...a]}),credentials:'omit',redirect:'follow'})}catch(_){throw new Error('通信できませんでした。電波のよいところで開き直してください')}let j;try{j=await r.json()}catch(_){throw new Error('データを受け取れませんでした（Apps Scriptのデプロイ設定を確認してください）')}if(j.error)throw new Error(j.error);return j.data};
+const run=async(fn,...a)=>{if(!API_OK)throw new Error('config.js の API_URL が設定されていません');let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[KEY,...a]}),credentials:'omit',redirect:'follow'})}catch(_){throw new Error('通信できませんでした。電波のよいところで開き直してください')}let j;try{j=await r.json()}catch(_){throw new Error('データを受け取れませんでした（Apps Scriptのデプロイ設定を確認してください）')}if(j.error)throw new Error(j.error);return j.data};
 let busy=false;
 async function save(fn,args,ok='保存しました'){if(busy)return false;busy=true;msg('保存中…');try{const d=await run(fn,...args);apply(d);msg(ok);return true}catch(e){msg('保存できませんでした：'+((e&&e.message)||''));return false}finally{busy=false}}
 
@@ -164,7 +164,7 @@ const persist=(d,items,extra={},ok)=>{const doc=dayDoc(d)||{};const clean=items.
 /* ---------- 起動 ---------- */
 function apply(d){if(!d||!d.ok){loaded=true;admin=false;me=null;$('#nav').innerHTML='';$('#v').innerHTML='<div class="card"><b>リンクが正しくありません</b><p class="mut">管理者から届いた、あなた専用のリンクを開いてください。リンクが新しくなっている場合は、最新のものを使ってください。</p></div>';return}S.staff=d.staff||{};S.shifts=d.shifts||{};S.months=d.months||{};S.reports=d.reports||{};S.adm=d.adm||{};S.pay=d.pay||null;admin=!!d.admin;me=d.me||null;S.appUrl=d.appUrl||'';loaded=true;if(!tab)tab=admin?'day':'my';render()}
 function start(){run('getData').then(apply).catch(e=>{$('#v').innerHTML='<div class="card"><b>読み込めませんでした</b><p class="mut">'+esc((e&&e.message)||'')+'</p></div>'})}
-if(!API_OK){$('#v').innerHTML='<div class="card"><b>設定が必要です</b><p class="mut">index.html の API_URL に、Apps Script の「/exec」で終わるURLを貼ってください。</p></div>'}
+if(!API_OK){$('#v').innerHTML='<div class="card"><b>設定が必要です</b><p class="mut">config.js の API_URL に、Apps Script の「/exec」で終わるURLを貼って、GitHubに入れてください。</p></div>'}
 else if(!KEY){$('#v').innerHTML='<div class="card"><b>リンクが正しくありません</b><p class="mut">管理者から届いた、あなた専用のリンクを開いてください。</p></div>'}
 else start();
 setInterval(()=>{if(API_OK&&KEY&&!busy&&$('#ov').style.display!=='block'&&$('#cf').style.display!=='flex'&&!document.hidden)run('getData').then(apply).catch(()=>{})},60000);
@@ -254,6 +254,9 @@ function vSet(){const p=payCfg();
   <button class="btn pri w" id="savepay">保存</button>
   <h2>リンクと管理者</h2><div class="card mut sm">このアプリはログインなしで、一人ずつの専用リンクで本人を見分けます。スタッフのリンクは「スタッフ」タブの登録画面からコピーできます。<br>井上さんを管理者にするときは、井上さんを登録して「管理者」にチェックし、井上さんの専用リンクを送ってください。</div>`}
 
+function rosterHtml(d){const L=dayItems(d).filter(working);if(!L.length)return '<div class="mut">この日はだれも入っていません</div>';
+  return DUTY.map(k=>{const R=L.filter(x=>x.duty===k).sort((a,b)=>String(a.start).localeCompare(String(b.start)));if(!R.length)return '';
+    return `<div style="padding:6px 0;border-top:1px solid var(--line)"><div class="mut sm" style="font-weight:700">${k}</div>`+R.map(x=>`<div class="row sb" style="font-size:14px"><span style="${x.staffId===me?'font-weight:700;color:var(--acd)':''}">${esc(sanOf(x.staffId))}${x.staffId===me?'（自分）':''}</span><span class="mut">${esc(x.start)}〜${esc(x.end)}</span></div>`).join('')+'</div>'}).join('')}
 function vMy(){const id=me,s=S.staff[id],m=myMonth,ds=daysOf(m),off=dow(ds[0]);
   const mine=d=>dayItems(d).filter(it=>it.staffId===id||it.ngBy===id);
   let cal=`<div class="cal">${[...DOW].map(x=>`<span class="h">${x}</span>`).join('')}${'<span></span>'.repeat(off)}`;
@@ -262,7 +265,8 @@ function vMy(){const id=me,s=S.staff[id],m=myMonth,ds=daysOf(m),off=dow(ds[0]);
   const nexts=[];for(let i=0;i<45&&nexts.length<5;i++){const d=addD(today,i);mine(d).filter(x=>x.staffId===id&&!x.open).forEach(x=>nexts.push([d,x]))}
   const myReps=Object.entries(S.reports).filter(([,r])=>r.staffId===id&&r.date>=today).sort((a,b)=>a[1].date.localeCompare(b[1].date));
   const wins=openWins();const deadline=wins.length?'':'受付期間が過ぎたあとも申告はできます。';
-  let h=(s.kind!=='emp'?wins.map(([mm,w])=>`<div class="card" style="background:var(--acl);border:1px solid var(--ac);font-size:14px"><b>${mlab(mm)}分の申告を受付中</b>（${sd(w.to)}まで）<div class="mut sm">出られない日は、この期間中に入力してください。</div></div>`).join(''):'')+`<div class="card"><div class="mut sm">${esc(sanOf(id))}のシフト</div><div class="row sb"><button class="btn s" data-my="-1" aria-label="前の月">‹</button><b style="font-size:20px">${mlab(m)}</b><button class="btn s" data-my="1" aria-label="次の月">›</button></div><div style="margin-top:8px">${cal}</div><div class="leg"><span><i style="background:var(--ac)"></i>確定</span><span><i style="background:var(--acl);border:1px dashed var(--ac)"></i>調整中</span><span><i style="background:#fff;border:2px solid var(--ok)"></i>出勤可能を入力済み</span><span><i style="background:#F1F3F5"></i>取り消し線＝入れない申告済み</span><span><i style="background:#E9ECEF"></i>${isEmp(s)?'グレー':'／'}＝定休日（火・水）</span></div></div>`;
+  const todayCard=[2,3].includes(dow(today))?`<div class="card"><b>今日のメンバー</b><div class="mut" style="margin-top:4px">今日は定休日です</div></div>`:confirmedOn(today)?`<div class="card"><div class="row sb"><b>今日のメンバー</b><span class="mut sm">${md(today)}</span></div><div style="margin-top:6px">${rosterHtml(today)}</div></div>`:`<div class="card"><b>今日のメンバー</b><div class="mut sm" style="margin-top:4px">今日のシフトはまだ確定していません。確定するとここに出ます。</div></div>`;
+  let h=todayCard+(s.kind!=='emp'?wins.map(([mm,w])=>`<div class="card" style="background:var(--acl);border:1px solid var(--ac);font-size:14px"><b>${mlab(mm)}分の申告を受付中</b>（${sd(w.to)}まで）<div class="mut sm">出られない日は、この期間中に入力してください。</div></div>`).join(''):'')+`<div class="card"><div class="mut sm">${esc(sanOf(id))}のシフト</div><div class="row sb"><button class="btn s" data-my="-1" aria-label="前の月">‹</button><b style="font-size:20px">${mlab(m)}</b><button class="btn s" data-my="1" aria-label="次の月">›</button></div><div style="margin-top:8px">${cal}</div><div class="leg"><span><i style="background:var(--ac)"></i>確定</span><span><i style="background:var(--acl);border:1px dashed var(--ac)"></i>調整中</span><span><i style="background:#fff;border:2px solid var(--ok)"></i>出勤可能を入力済み</span><span><i style="background:#F1F3F5"></i>取り消し線＝入れない申告済み</span><span><i style="background:#E9ECEF"></i>${isEmp(s)?'グレー':'／'}＝定休日（火・水）</span></div></div>`;
   h+=`<h2>次のシフト</h2>`+(nexts.length?nexts.map(([d,x])=>`<div class="card row sb"><div><b>${md(d)}</b><div class="mut">${esc(x.duty)} ${esc(x.start)}〜${esc(x.end)}</div></div>${stOf(x,d)==='tent'?'<span class="ent tent" style="width:auto;margin:0;padding:2px 10px;font-size:12px">調整中</span>':'<span class="ent conf" style="width:auto;margin:0;padding:2px 10px;font-size:12px">確定</span>'}</div>`).join(''):'<div class="card mut">予定されているシフトはありません</div>');
   if(s.kind!=='emp'){h+=`<div class="row" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr"><button class="btn red" data-rep="ng" style="min-height:48px;font-weight:700">入れない日を申告</button><button class="btn okb" data-rep="can" style="min-height:48px;font-weight:700">出勤可能な日を入力</button></div><p class="mut sm" style="margin:6px 2px">カレンダーの日付をタップしても入力できます。${deadline}</p>`;
     if(myReps.length)h+=`<h2>出した申告</h2><div class="card">`+myReps.map(([rid,r])=>`<div class="row sb" style="padding:4px 0"><span>${md(r.date)} ${r.type==='ng'?'<span class="tag r">入れない</span>':'<span class="tag" style="color:var(--ok)">出勤可能</span>'}<span class="mut sm"> ${r.start?esc(r.start)+'〜'+esc(r.end):'終日'}</span></span><button class="btn s" data-delrep="${rid}">取り消す</button></div>`).join('')+'</div>'}
@@ -325,6 +329,7 @@ function entryForm(i,duty){const d=cur,items=dayItems(d),it=i!=null?items[i]:{du
 function dayView(d){const id=me,L=dayItems(d).filter(it=>it.staffId===id&&!it.open),reps=Object.entries(S.reports).filter(([,r])=>r.staffId===id&&r.date===d),past=d<today;
   openOv(`<div class="row sb"><b style="font-size:18px">${md(d)}</b><button class="btn s" data-x>閉じる</button></div>
   <div class="card" style="margin-top:10px"><div class="mut sm" style="font-weight:700;margin-bottom:4px">この日のシフト</div>${L.length?L.map(x=>`<div class="row sb" style="padding:3px 0"><span>${esc(x.duty)} ${esc(x.start)}〜${esc(x.end)}</span>${stOf(x,d)==='tent'?'<span class="tag">調整中</span>':'<span class="tag" style="background:var(--ac);color:#fff">確定</span>'}</div>`).join(''):'<div class="mut">入っていません</div>'}</div>
+  <div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:4px">この日のメンバー</div>${confirmedOn(d)?rosterHtml(d):'<div class="mut sm">まだ確定していません。確定すると、だれと一緒かここに出ます。</div>'}</div>
   ${reps.length?`<div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:4px">出した申告</div>`+reps.map(([rid,r])=>`<div class="row sb" style="padding:3px 0"><span>${r.type==='ng'?'<span class="tag r">入れない</span>':'<span class="tag" style="color:var(--ok)">出勤可能</span>'}<span class="mut sm"> ${r.start?esc(r.start)+'〜'+esc(r.end):'終日'}</span></span>${past?'':`<button class="btn s" data-delrep="${rid}">取り消す</button>`}</div>`).join('')+'</div>':''}
   ${isEmp(S.staff[id])?'':past?'<p class="mut sm">過ぎた日は入力できません。</p>':`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn red" data-rep="ng" data-d="${d}" style="min-height:48px;font-weight:700">入れません😿</button><button class="btn okb" data-rep="can" data-d="${d}" style="min-height:48px;font-weight:700">入れます😸</button></div>`}`)}
 function repForm(type,date){const t=type==='ng';
