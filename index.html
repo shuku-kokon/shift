@@ -58,6 +58,7 @@ label.chk input{min-height:0;width:18px;height:18px;margin:0}
 .cal button.d.t{background:var(--acl);border:1px dashed var(--ac);color:var(--acd)}
 .cal .d.x{background-color:#E9ECEF;color:#A0A6AD;background-image:linear-gradient(to top right,transparent calc(50% - 1px),#A0A6AD calc(50% - 1px),#A0A6AD calc(50% + 1px),transparent calc(50% + 1px));display:flex;align-items:center;justify-content:center;min-height:40px;padding:0}
 .cal button.d.g{background:#E9ECEF;color:#6B7178;border-color:#DEE2E6}
+.cal button.d.n2{background:var(--redl);color:var(--red);border-color:#F0C4C4;font-weight:700}
 .cal button.d.k{border:2px solid var(--ok);color:var(--ok);font-weight:700}
 .cal button.d.n{background:#F1F3F5;color:#8A9098;text-decoration:line-through}
 .cal .c{background:var(--ac);color:#fff}
@@ -233,7 +234,7 @@ function vMonth(){const m=cur.slice(0,7),ds=daysOf(m);let tc=0;
   const w=mInfo(m);
   let h=`<div class="card row sb"><button class="btn" data-mm="-1" aria-label="前の月">‹</button><b style="font-size:18px">${mlab(m)}</b><button class="btn" data-mm="1" aria-label="次の月">›</button></div>
   <div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:6px">${mlab(m)}分の申告受付期間</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f">開始日<input type="date" id="wfrom" value="${esc(w.from||'')}"></label><label class="f">締切日<input type="date" id="wto" value="${esc(w.to||'')}"></label></div><div class="mut sm" style="margin-top:4px">期間中はスタッフの画面に「受付中」と出ます。締切を過ぎてから出た「入れない」には「締切後」の印が付きます。</div><button class="btn w" id="wsave" style="margin-top:8px">期間を保存</button></div>
-  ${(()=>{const c={};let tot=0;Object.entries(S.meals||{}).filter(([d])=>d.slice(0,7)===m).forEach(([d,M])=>Object.entries(M).forEach(([id,v])=>{if(!v.ate)return;const t=v.to||(S.staff[id]&&S.staff[id].mealTo)||'未設定';c[t]=(c[t]||0)+1;tot++}));return `<div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:6px">${mlab(m)}のまかない（ごちそうさま済み）</div>${tot?Object.entries(c).map(([t,n])=>`<div class="row sb"><span>${esc(t)}</span><b>${n}食</b></div>`).join(''):'<div class="mut sm">まだありません</div>'}</div>`})()}
+  ${(()=>{const c={};let tot=0;Object.entries(S.meals||{}).filter(([d])=>d.slice(0,7)===m).forEach(([d,M])=>Object.entries(M).forEach(([id,v])=>{if(!v.aL&&!v.aD)return;const t=v.to||(S.staff[id]&&S.staff[id].mealTo)||'未設定';const o=c[t]=c[t]||{l:0,d:0};if(v.aL){o.l++;tot++}if(v.aD){o.d++;tot++}}));return `<div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:6px">${mlab(m)}のまかない（ごちそうさま済み）</div>${tot?Object.entries(c).map(([t,o])=>`<div class="row sb"><span>${esc(t)}</span><span>昼${o.l}・夜${o.d}　<b>計${o.l+o.d}食</b></span></div>`).join(''):'<div class="mut sm">まだありません</div>'}</div>`})()}
   <div class="card">`;
   ds.forEach(d=>{const it=dayItems(d),op=it.filter(x=>x.open).length,tn=it.filter(x=>!x.open&&x.st==='tent').length,c=dayCost(d);tc+=c.c;
     h+=`<button class="ent" data-day="${d}" style="background:#fff;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:10px 2px"><span>${md(d)}${dayDoc(d)?.sp?'<span class="tag w">特別時給</span>':''}${dashiOn(d)?'<span class="tag">だし巻き</span>':''}${dayDoc(d)?.conf?'<span class="tag" style="background:var(--ac);color:#fff">確定</span>':''}</span><span class="row" style="gap:4px">${op?`<span class="tag r">スポット${op}</span>`:''}${tn?`<span class="tag">調整中${tn}</span>`:''}<span class="mut sm">${it.filter(working).length}枠・${yen(c.c)}</span></span></button>`});
@@ -272,16 +273,16 @@ const mealOf=(d,id)=>((S.meals||{})[d]||{})[id]||null;
 const isAdminStaff=id=>{const s=S.staff[id];return !!s&&(!!s.admin||(owner&&id===me))};
 const MEAL_TO=['Donden','万福'];
 const canMeal=(d,id)=>{if(!id||!S.staff[id]||[2,3].includes(dow(d)))return false;return isView(S.staff[id])||isAdminStaff(id)||dayItems(d).some(it=>working(it)&&it.staffId===id)};
-const mealOpen=d=>d>today||(d===today&&new Date().getHours()<12);
-function mealBox(d,id,lab=true){if(!canMeal(d,id))return '';const m=mealOf(d,id)||{},open=mealOpen(d)||admin;
-  const b=(k,l,on)=>`<button class="btn s ${on?'ac':''}" data-meal="${k}" data-md="${d}" data-mid="${id}" ${open?'':'disabled'} style="min-width:72px;min-height:40px">${on?'✓ ':''}${l}</button>`;
-  let x=`<div class="row sb">${lab?'<b class="mut sm">まかない</b>':'<span></span>'}<span class="mut sm">${open?'当日12時まで':'締切済み（変更は厨房に直接）'}</span></div><div class="row" style="margin-top:6px">${b('l','昼',m.l)}${b('d','夜',m.d)}${b('n','いらない',m.n)}</div>`;
-  if(d<=today&&!m.n)x+=`<button class="btn w ${m.ate?'okb':''}" data-ate="${m.ate?0:1}" data-md="${d}" data-mid="${id}" style="margin-top:8px">${m.ate?'ごちそうさま済み ✓（取り消す）':'ごちそうさまでした🍽️'}</button>`;
+const mealOpen=(d,cut=19)=>d>today||(d===today&&new Date().getHours()<cut);
+function mealBox(d,id,lab=true){if(!canMeal(d,id))return '';const m=mealOf(d,id)||{},lo=mealOpen(d,12)||admin,dno=mealOpen(d,19)||admin,open=dno;
+  const b=(k,l,on)=>`<button class="btn s ${on?'ac':''}" data-meal="${k}" data-md="${d}" data-mid="${id}" ${(k==='l'?lo:dno)?'':'disabled'} style="min-width:72px;min-height:40px">${on?'✓ ':''}${l}</button>`;
+  let x=`<div class="row sb">${lab?'<b class="mut sm">まかない</b>':'<span></span>'}<span class="mut sm">${lo?'昼は12時・夜は19時まで':dno?'昼は締切済み・夜は19時まで':'締切済み（変更は厨房に直接）'}</span></div><div class="row" style="margin-top:6px">${b('l','昼',m.l)}${b('d','夜',m.d)}${b('n','いらない',m.n)}</div>`;
+  if(d<=today&&!m.n){const none=!m.l&&!m.d,ab=(k,lab,on)=>`<button class="btn ${on?'okb':''}" data-ate="${k}" data-av="${on?0:1}" data-md="${d}" data-mid="${id}" style="min-height:44px;font-size:13px">${on?lab+' 済み ✓':lab+'ごちそうさま🍽️'}</button>`;const bs=[(m.l||m.aL||none)?ab('aL','昼',m.aL):'',(m.d||m.aD||none)?ab('aD','夜',m.aD):''].filter(Boolean);x+=`<div style="display:grid;grid-template-columns:repeat(${bs.length},minmax(0,1fr));gap:8px;margin-top:8px">${bs.join('')}</div>`}
   return x}
 function mealSummary(d,title){if([2,3].includes(dow(d)))return '';const M=(S.meals||{})[d]||{},nm=ids=>ids.map(i=>esc(sanOf(i))).join('、')||'—';
-  const L=Object.keys(M).filter(i=>S.staff[i]&&M[i].l),D=Object.keys(M).filter(i=>S.staff[i]&&M[i].d),A=Object.keys(M).filter(i=>S.staff[i]&&M[i].ate);
+  const L=Object.keys(M).filter(i=>S.staff[i]&&M[i].l),D=Object.keys(M).filter(i=>S.staff[i]&&M[i].d),AL=Object.keys(M).filter(i=>S.staff[i]&&M[i].aL),AD=Object.keys(M).filter(i=>S.staff[i]&&M[i].aD);
   const ids=[...new Set(dayItems(d).filter(working).map(x=>x.staffId))].filter(i=>S.staff[i]&&!isView(S.staff[i])),un=ids.filter(i=>!M[i]||(!M[i].l&&!M[i].d&&!M[i].n));
-  return `<div class="card"><div class="row sb"><b>${title}</b><span class="mut sm">${md(d)}</span></div><div style="margin-top:6px;font-size:14px;line-height:1.7"><div><b>昼 ${L.length}人</b>　${nm(L)}</div><div><b>夜 ${D.length}人</b>　${nm(D)}</div>${un.length?`<div class="mut sm">未回答：${nm(un)}</div>`:''}${A.length&&d<=today?`<div class="mut sm">ごちそうさま済み：${A.length}人</div>`:''}</div></div>`}
+  return `<div class="card"><div class="row sb"><b>${title}</b><span class="mut sm">${md(d)}</span></div><div style="margin-top:6px;font-size:14px;line-height:1.7"><div><b>昼 ${L.length}人</b>　${nm(L)}</div><div><b>夜 ${D.length}人</b>　${nm(D)}</div>${un.length?`<div class="mut sm">未回答：${nm(un)}</div>`:''}${(AL.length||AD.length)&&d<=today?`<div class="mut sm">ごちそうさま済み：昼${AL.length}人・夜${AD.length}人</div>`:''}</div></div>`}
 function memberCard(d,title){return [2,3].includes(dow(d))?`<div class="card"><b>${title}</b><div class="mut" style="margin-top:4px">${md(d)}は定休日です</div></div>`:confirmedOn(d)?`<div class="card"><div class="row sb"><b>${title}</b><span class="mut sm">${md(d)}</span></div><div style="margin-top:6px">${rosterHtml(d)}</div></div>`:`<div class="card"><div class="row sb"><b>${title}</b><span class="mut sm">${md(d)}</span></div><div class="mut sm" style="margin-top:4px">未確定</div></div>`}
 function vView(){const m=myMonth,ds=daysOf(m),off=dow(ds[0]);
   let cal=`<div class="cal">${[...DOW].map(x=>`<span class="h">${x}</span>`).join('')}${'<span></span>'.repeat(off)}`;
@@ -368,14 +369,24 @@ function dayView(d){if(isView(S.staff[me])){openOv(`<div class="row sb"><b style
   <div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:4px">この日のメンバー</div>${confirmedOn(d)?rosterHtml(d):'<div class="mut sm">未確定</div>'}</div>
   ${reps.length?`<div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:4px">出した申告</div>`+reps.map(([rid,r])=>`<div class="row sb" style="padding:3px 0"><span>${r.type==='ng'?'<span class="tag r">入れない</span>':'<span class="tag" style="color:var(--ok)">出勤可能</span>'}<span class="mut sm"> ${r.start?esc(r.start)+'〜'+esc(r.end):'終日'}</span></span>${past?'':`<button class="btn s" data-delrep="${rid}">取り消す</button>`}</div>`).join('')+'</div>':''}
   ${isEmp(S.staff[id])?'':past?'<p class="mut sm">過ぎた日は入力できません。</p>':d<=addD(today,1)?'<p class="mut sm">前日・当日の急なお休みは、お電話でご連絡ください。</p>':`<div style="display:grid;grid-template-columns:${confirmedOn(d)?'1fr':'1fr 1fr'};gap:8px"><button class="btn red" data-rep="ng" data-d="${d}" style="min-height:48px;font-weight:700">入れません😿</button>${confirmedOn(d)?'':`<button class="btn okb" data-rep="can" data-d="${d}" style="min-height:48px;font-weight:700">入れます😸</button>`}</div>`}`)}
-function repForm(type,date){const t=type==='ng';
+let repSel=new Set(),repM='',repType='ng';
+const repMin=t=>addD(today,t==='ng'?2:1);
+function repCal(){const m=repM,ds=daysOf(m),off=dow(ds[0]),mn=repMin(repType);
+  let c=`<div class="row sb"><button class="btn s" data-rm="-1" aria-label="前の月">‹</button><b>${mlab(m)}</b><button class="btn s" data-rm="1" aria-label="次の月">›</button></div><div class="cal" style="margin-top:6px">${[...DOW].map(x=>`<span class="h">${x}</span>`).join('')}${'<span></span>'.repeat(off)}`;
+  ds.forEach(d=>{const closed=[2,3].includes(dow(d)),done=Object.values(S.reports).some(x=>x.staffId===me&&x.date===d&&x.type===repType);
+    if(closed)c+=`<span class="d x">${+d.slice(8)}</span>`;else if(d<mn||done)c+=`<span class="d" style="color:#A0A6AD;min-height:40px;display:flex;align-items:center;justify-content:center;${done?'text-decoration:line-through':''}">${+d.slice(8)}</span>`;
+    else c+=`<button class="d ${repSel.has(d)?(repType==='ng'?'n2':'c'):''}" data-rpick="${d}" aria-pressed="${repSel.has(d)}">${+d.slice(8)}</button>`});
+  const L=[...repSel].sort();
+  c+=`</div><div class="mut sm" style="margin-top:6px">${L.length?`選んだ日（${L.length}日）：${L.map(sd).join('、')}`:'日付をタップして選んでください（何日でも選べます）'}</div>`;
+  const el=document.getElementById('rcal');if(el)el.innerHTML=c}
+function repForm(type,date){const t=type==='ng';if(!date){repSel=new Set();repType=type;repM=repMin(type).slice(0,7)}
   openOv(`<div class="row sb"><b style="font-size:18px">${date?md(date)+(t?'は入れません😿':'は入れます😸'):(t?'入れない日を申告':'出勤可能な日を入力')}</b><button class="btn s" data-x>閉じる</button></div>
-  <div class="card" style="margin-top:10px;display:grid;gap:10px">${date?`<input type="hidden" id="rd" value="${date}">`:`<label class="f">日にち<input type="date" id="rd" value="${addD(today,1)}" min="${today}"></label>`}
+  <div class="card" style="margin-top:10px;display:grid;gap:10px">${date?`<input type="hidden" id="rd" value="${date}">`:`<div><div class="mut sm" style="font-weight:700;margin-bottom:4px">日にち（複数選べます）</div><div id="rcal"></div></div>`}
   <label class="chk"><input type="checkbox" id="rall" checked> ${t?'終日入れない':'時間はいつでもOK'}</label>
   <div id="rtm" style="display:none;grid-template-columns:1fr 1fr;gap:8px"><label class="f">から<select id="ra">${topt('10:00')}</select></label><label class="f">まで<select id="rb">${topt('15:00')}</select></label></div>
   <label class="f">メッセージ（任意）<input id="rm" placeholder=""></label></div>
   <p class="mut sm">前日・当日の急な欠勤は、お電話でご連絡ください。</p>
-  <button class="btn pri w" id="rsave" data-type="${type}" style="min-height:48px">送る</button>`)}
+  <button class="btn pri w" id="rsave" data-type="${type}" style="min-height:48px">送る</button>`);if(!date)repCal()}
 
 /* ---------- 操作 ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-x]');if(!b||b.closest('#cf'))return;const D=b.dataset;
@@ -408,7 +419,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(b.id==='mtog'){showMeters=!showMeters;try{localStorage.setItem('shiftMeters',showMeters?'1':'0')}catch(_){}render();return}
   if(b.id==='reset'){if(!await ask('この日の手直しを消して、固定シフトから作り直しますか？'))return;save('deleteDay',[cur],'作り直しました');return}
   if(D.meal){const d=D.md,id=D.mid,m=mealOf(d,id)||{},k=D.meal;const o=k==='n'?{n:!m.n}:{[k]:!m[k],n:false};const wasOv=ov.style.display==='block';if(await save('saveMeal',[d,id,o],'まかないを保存しました')&&wasOv)dayView(d);return}
-  if(D.ate){const d=D.md,id=D.mid;const wasOv=ov.style.display==='block';if(await save('saveMeal',[d,id,{ate:D.ate==='1'}],D.ate==='1'?'ごちそうさまでした🍽️':'取り消しました')&&wasOv)dayView(d);return}
+  if(D.ate){const d=D.md,id=D.mid,on=D.av==='1';const wasOv=ov.style.display==='block';if(await save('saveMeal',[d,id,{[D.ate]:on}],on?'ごちそうさまでした🍽️':'取り消しました')&&wasOv)dayView(d);return}
   if(b.id==='saveown'){save('saveOwnerStaff',[$('#ownst').value],'保存しました');return}
   if(b.id==='saveslot'){save('saveSlotUntil',[$('#slotuntil').value],'期間を保存しました');return}
   if(b.id==='clrbtn'){const f=$('#clrfrom').value;if(!f){msg('日付を選んでください');return}const ks=Object.keys(S.shifts).filter(d=>d>=f),n=ks.length,c=ks.filter(d=>S.shifts[d].conf).length;if(!await ask(`${md(f)}以降のシフト（保存済み${n}日分${c?`・うち確定済み${c}日`:''}）を白紙に戻しますか？確定済みの日も消えます。元には戻せません。`))return;save('clearFrom',[f],'白紙に戻しました');return}
@@ -416,6 +427,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(b.id==='savepay'){const p=payCfg();const o={ranks:p.ranks.map((_,i)=>{const v=document.querySelector(`[data-rk="${i}"]`).value;return v?+v:''}),spRate:+$('#pspa').value||1300,otH:+$('#poth').value||8,otP:+$('#potp').value||0};save('savePay',[o]);return}
   if(D.cal){dayView(D.cal);return}
   if(D.rep){repForm(D.rep,D.d);return}
+  if(D.rm){repM=addM(repM,+D.rm);repCal();return}
+  if(D.rpick){repSel.has(D.rpick)?repSel.delete(D.rpick):repSel.add(D.rpick);repCal();return}
+  if(b.id==='rsave'&&!$('#rd')){const L=[...repSel].sort();if(!L.length){msg('日にちを選んでください');return}const all=$('#rall').checked,st=all?'':$('#ra').value,en=all?'':$('#rb').value;if(!all&&mins(en)<=mins(st)){msg('時間を確認してください');return}
+    const memo=$('#rm').value.trim(),list=L.map(d=>{const w=mInfo(d.slice(0,7));return{staffId:me,type:D.type,date:d,start:st,end:en,memo,late:D.type==='ng'&&!!w.to&&today>w.to}});
+    if(await save('addReports',[list],`${L.length}日分を送りました`))closeOv();return}
   if(b.id==='rsave'){const d=$('#rd').value;if(!d){msg('日にちを選んでください');return}const all=$('#rall').checked;const r={staffId:me,type:D.type,date:d,start:all?'':$('#ra').value,end:all?'':$('#rb').value,memo:$('#rm').value.trim(),at:new Date().toISOString()};
     if(!all&&mins(r.end)<=mins(r.start)){msg('時間を確認してください');return}
     if(Object.values(S.reports).some(x=>x.staffId===me&&x.date===d&&x.type===D.type)){msg('この日はもう申告しています');return}
