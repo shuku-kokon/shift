@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>宿-SHUKU-/古今-KOKON-シフト管理</title>
+<style>
+:root{color-scheme:light;--bg:#F4F5F7;--card:#fff;--fg:#1F2328;--mut:#5C636B;--line:#E3E5E8;--ac:#3B5BDB;--acd:#2B44A8;--acl:#EEF2FF;--red:#A61E1E;--redl:#FFE3E3;--emp:#DDE3E8;--warn:#FFF4E0;--ok:#2B7A3D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 14px 0}
+header h1{font-size:16px;margin:0 0 6px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px}
+nav button{flex:1 0 auto;min-height:40px;padding:0 8px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:14px;color:var(--fg)}
+nav button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+main{max-width:640px;margin:0 auto;padding:12px}
+h2{font-size:13px;color:var(--mut);margin:16px 2px 6px}
+.card{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sb{justify-content:space-between}
+.mut{color:var(--mut);font-size:13px}
+.sm{font-size:12px}
+button{font:inherit;cursor:pointer}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--fg);font-size:14px}
+.btn.pri{background:var(--fg);color:#fff;border-color:var(--fg);font-weight:700}
+.btn.ac{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn.red{color:var(--red);border-color:#F0C4C4}
+.btn.okb{color:var(--ok);border-color:#BFE0C8}
+.btn.s{min-height:34px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn.w{width:100%}
+input,select,textarea{font:inherit;font-size:15px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--fg);max-width:100%}
+textarea{min-height:90px;width:100%;line-height:1.6}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:700}
+label.f input,label.f select{width:100%}
+.ent{border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:14px;border:1px solid transparent;width:100%;text-align:left;color:inherit}
+.conf{background:var(--ac);color:#fff}
+.tent{background:var(--acl);border:1px dashed var(--ac);color:var(--acd)}
+.emp{background:var(--emp)}
+.open{background:var(--redl);display:block}
+.open .t{color:var(--red);font-weight:700;display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px}
+.cand{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 12px;margin-top:6px;font-size:14px;color:var(--fg)}
+.cand.e{background:#F1F3F5}
+.bar{height:8px;background:#E9ECEF;border-radius:4px;overflow:hidden}.bar>div{height:8px;background:var(--ac)}
+.chip{display:inline-block;padding:4px 10px;border-radius:16px;background:#F1F3F5;color:var(--mut);font-size:13px;border:1px solid transparent}
+label.chk{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;font-size:14px;background:#fff}
+label.chk input{min-height:0;width:18px;height:18px;margin:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:14px;color:var(--fg)}
+.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.seg button.on.emp{background:#495057;border-color:#495057}
+.warn{background:var(--warn)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+.cal .h{font-size:11px;color:var(--mut)}
+.cal .d{padding:6px 0;border-radius:6px}
+.cal button.d{border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;color:var(--fg);min-height:40px;padding:0}
+.cal button.d.c{background:var(--ac);color:#fff;border-color:var(--ac)}
+.cal button.d.t{background:var(--acl);border:1px dashed var(--ac);color:var(--acd)}
+.cal .d.x{background-color:#E9ECEF;color:#A0A6AD;background-image:linear-gradient(to top right,transparent calc(50% - 1px),#A0A6AD calc(50% - 1px),#A0A6AD calc(50% + 1px),transparent calc(50% + 1px));display:flex;align-items:center;justify-content:center;min-height:40px;padding:0}
+.cal button.d.g{background:#E9ECEF;color:#6B7178;border-color:#DEE2E6}
+.cal button.d.k{border:2px solid var(--ok);color:var(--ok);font-weight:700}
+.cal button.d.n{background:#F1F3F5;color:#8A9098;text-decoration:line-through}
+.cal .c{background:var(--ac);color:#fff}
+.cal .t{background:var(--acl);border:1px dashed var(--ac);color:var(--acd);padding:5px 0}
+.cal .n{background:#F1F3F5;color:#8A9098;text-decoration:line-through}
+.cal .td{outline:2px solid var(--fg)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mut);margin:8px 2px}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.slot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.slot select{min-height:38px;padding:2px 4px;font-size:13px}
+.foot{background:var(--fg);color:#fff;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.foot .mut{color:#C9CDD2}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none;overflow-y:auto;padding:20px 10px}
+#ov .box{background:var(--bg);max-width:560px;margin:0 auto;border-radius:14px;padding:14px}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--fg);color:#fff;padding:10px 14px;border-radius:10px;display:none;z-index:30}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;background:#F1F3F5;color:var(--mut);margin-left:4px}
+.tag.r{background:var(--redl);color:var(--red)}
+.tag.w{background:var(--warn);color:#8A5200}
+</style>
+</head>
+<body>
+<header><h1>宿-SHUKU-/古今-KOKON- シフト</h1><nav id="nav"></nav></header>
+<main id="v"><p class="mut">読み込み中…</p></main>
+<div id="ov"><div class="box" id="ovb"></div></div>
+<div id="cf" style="position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none;align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:360px;width:100%"><p id="cft" style="margin:0 0 12px"></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="cfn">やめる</button><button class="btn pri" id="cfy">はい</button></div></div></div>
+<div id="msg"></div>
+<script>
+/* ▼▼▼ ここに Apps Script のデプロイで出た「/exec」で終わるURLを貼ってください ▼▼▼ */
+const API_URL='ここにURLを貼る';
+/* ▲▲▲ ここまで ▲▲▲ */
+let KEY=String(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');
+const API_OK=/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL);
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DUTY=['朝食','HK','昼食','だし巻き販売','IN','夕食'];
+const DASHI='だし巻き販売',DASHI_START='2026-12-06';/* 初回12/6。毎週日曜は自動でオン、日ごとにチェックで変えられる */
+const DT={fixed:'固定',spot:'スポット'};
+const WEEK=[4,5,6,0,1];/* 木金土日月（火水は定休日） */
+const isEmp=s=>s&&s.kind==='emp';
+const dmOf=s=>s&&s.dm?s.dm:Object.fromEntries((s&&s.duties||[]).map(k=>[k,'spot']));
+const hasFixed=s=>!isEmp(s)&&Object.values(dmOf(s)).includes('fixed');
+const kindLab=s=>isEmp(s)?'社員':hasFixed(s)?'固定あり':'スポット';
+const isSome=x=>x.level==='時々'||x.level==='優先';
+const slotTxt=x=>isSome(x)?'('+DOW[x.dow]+')':DOW[x.dow];
+const mInfo=m=>(S.months||{})[m]||{};
+const confirmedOn=d=>!!(S.shifts[d]&&S.shifts[d].conf);
+const stOf=(it,d)=>it.st==='tent'||!confirmedOn(d)?'tent':'conf';
+const openWins=()=>Object.entries(S.months||{}).filter(([m,w])=>w.from&&w.to&&w.from<=today&&today<=w.to).sort();
+const sd=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8)):'';
+const sortSlots=L=>[...(L||[])].sort((a,b)=>WEEK.indexOf(+a.dow)-WEEK.indexOf(+b.dow)||String(a.start).localeCompare(String(b.start)));
+let showMeters=true;try{showMeters=localStorage.getItem('shiftMeters')!=='0'}catch(_){}
+const DOW='日月火水木金土';
+const S={staff:{},adm:{},shifts:{},months:{},reports:{},pay:null};
+let db=null,user=null,admin=false,me=null,myEh='',myEmail='',tab='',loaded=false;
+const N=new Date(),today=`${N.getFullYear()}-${pad(N.getMonth()+1)}-${pad(N.getDate())}`;
+let cur=today,myMonth=today.slice(0,7);
+const mins=t=>{if(!t)return null;const[a,b]=t.split(':');return +a*60+ +b};
+const hrs=(a,b)=>{const x=mins(a),y=mins(b);return x==null||y==null||y<=x?0:(y-x)/60};
+const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const hf=h=>(Math.round(h*10)/10)+'時間';
+const dow=d=>new Date(d+'T00:00').getDay();
+const md=d=>(+d.slice(5,7))+'月'+(+d.slice(8))+'日（'+DOW[dow(d)]+'）';
+const addD=(d,n)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
+const addM=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const mlab=m=>m?m.slice(0,4)+'年'+(+m.slice(5))+'月':'';
+const daysOf=m=>Array.from({length:new Date(+m.slice(0,4),+m.slice(5),0).getDate()},(_,i)=>`${m}-${pad(i+1)}`);
+const times=(a,b)=>{const r=[];for(let m=a;m<=b;m+=30)r.push(pad(Math.floor(m/60))+':'+pad(m%60));return r};
+const topt=(sel,a=360,b=1380)=>times(a,b).map(t=>`<option ${t===sel?'selected':''}>${t}</option>`).join('');
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const ask=t=>new Promise(res=>{const c=$('#cf');$('#cft').textContent=t;c.style.display='flex';const done=v=>{c.style.display='none';$('#cfy').onclick=$('#cfn').onclick=null;res(v)};$('#cfy').onclick=()=>done(true);$('#cfn').onclick=()=>done(false)});
+function msg(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',2600)}
+const run=async(fn,...a)=>{if(!API_OK)throw new Error('API_URL が設定されていません');let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:[KEY,...a]}),credentials:'omit',redirect:'follow'})}catch(_){throw new Error('通信できませんでした。電波のよいところで開き直してください')}let j;try{j=await r.json()}catch(_){throw new Error('データを受け取れませんでした（Apps Scriptのデプロイ設定を確認してください）')}if(j.error)throw new Error(j.error);return j.data};
+let busy=false;
+async function save(fn,args,ok='保存しました'){if(busy)return false;busy=true;msg('保存中…');try{const d=await run(fn,...args);apply(d);msg(ok);return true}catch(e){msg('保存できませんでした：'+((e&&e.message)||''));return false}finally{busy=false}}
+
+/* ---------- 名前・ランク・在籍 ---------- */
+const nameOf=id=>S.staff[id]?.name||'（削除済み）';
+const sanOf=id=>nameOf(id)+'さん';
+const payCfg=()=>Object.assign({ranks:['','',''],spRate:1300,otH:8,otP:25},S.pay||{});
+const rateOf=id=>{const a=S.adm[id]||{};if(+a.rate>0)return +a.rate;const r=payCfg().ranks[Math.min(3,+a.rank||1)-1];return +r||0};
+const active=(s,d)=>{const m=d.slice(0,7);return(!s.from||s.from<=m)&&(!s.until||m<=s.until)};
+const inCost=id=>{const s=S.staff[id];return s&&(s.kind!=='emp'||s.inCost)};
+
+/* ---------- 1日のシフト ---------- */
+function defaultItems(d){const out=[],w=dow(d);
+  Object.entries(S.staff).forEach(([id,s])=>{if(isEmp(s)||!active(s,d))return;(s.slots||[]).forEach((x,i)=>{if(+x.dow===w&&!isSome(x))out.push({id:id+'_'+i,staffId:id,duty:x.duty,start:x.start,end:x.end,st:'conf'})})});
+  return out}
+const dayDoc=d=>S.shifts[d]||null;
+const dashiOn=d=>{const doc=dayDoc(d);if(doc&&doc.dashi===true)return true;if(doc&&doc.dashi===false)return false;return dow(d)===0&&d>=DASHI_START};
+const ngOf=(id,d)=>Object.values(S.reports).filter(r=>r.staffId===id&&r.date===d&&r.type==='ng');
+const canOf=d=>Object.values(S.reports).filter(r=>r.date===d&&r.type==='can');
+const overlap=(r,it)=>{if(!r.start||!r.end)return true;return mins(r.start)<mins(it.end)&&mins(it.start)<mins(r.end)};
+function dayItems(d){const base=(dayDoc(d)?.items||defaultItems(d)).map(x=>({...x}));
+  base.forEach(it=>{it.open=!it.staffId;if(it.staffId){const ng=ngOf(it.staffId,d).find(r=>overlap(r,it));if(ng){it.open=true;it.ngBy=it.staffId}}});return base}
+const working=it=>it.staffId&&!it.open;
+const spRateOf=doc=>doc&&doc.sp?(+doc.spAmt>=500?+doc.spAmt:+payCfg().spRate||0):0;
+function dayCost(d){const doc=dayDoc(d)||{},p=payCfg(),lim=+p.otH||8,mul=1+(+p.otP||0)/100,sr=spRateOf(doc),by={};
+  dayItems(d).filter(working).forEach(it=>{if(!inCost(it.staffId))return;(by[it.staffId]=by[it.staffId]||[]).push(it)});
+  let c=0,h=0,ot=0,miss=0;const per={};
+  Object.entries(by).forEach(([id,L])=>{const r=rateOf(id);if(!r)miss++;const hh=L.reduce((t,x)=>t+hrs(x.start,x.end),0),o=Math.max(0,hh-lim),cc=(r?Math.max(r,sr):0)*((hh-o)+o*mul);c+=cc;h+=hh;ot+=o;per[id]=cc});
+  return{c,h,ot,miss,per}}
+const persist=(d,items,extra={},ok)=>{const doc=dayDoc(d)||{};const clean=items.map(({open,ngBy,...x})=>x);return save('saveDay',[d,{items:clean,sp:!!doc.sp,spAmt:+doc.spAmt>=500?+doc.spAmt:'',dashi:doc.dashi===true?true:doc.dashi===false?false:null,conf:!!doc.conf,...extra}],ok)};
+
+/* ---------- 起動 ---------- */
+function apply(d){if(!d||!d.ok){loaded=true;admin=false;me=null;$('#nav').innerHTML='';$('#v').innerHTML='<div class="card"><b>リンクが正しくありません</b><p class="mut">管理者から届いた、あなた専用のリンクを開いてください。リンクが新しくなっている場合は、最新のものを使ってください。</p></div>';return}S.staff=d.staff||{};S.shifts=d.shifts||{};S.months=d.months||{};S.reports=d.reports||{};S.adm=d.adm||{};S.pay=d.pay||null;admin=!!d.admin;me=d.me||null;S.appUrl=d.appUrl||'';loaded=true;if(!tab)tab=admin?'day':'my';render()}
+function start(){run('getData').then(apply).catch(e=>{$('#v').innerHTML='<div class="card"><b>読み込めませんでした</b><p class="mut">'+esc((e&&e.message)||'')+'</p></div>'})}
+if(!API_OK){$('#v').innerHTML='<div class="card"><b>設定が必要です</b><p class="mut">index.html の API_URL に、Apps Script の「/exec」で終わるURLを貼ってください。</p></div>'}
+else if(!KEY){$('#v').innerHTML='<div class="card"><b>リンクが正しくありません</b><p class="mut">管理者から届いた、あなた専用のリンクを開いてください。</p></div>'}
+else start();
+setInterval(()=>{if(API_OK&&KEY&&!busy&&$('#ov').style.display!=='block'&&$('#cf').style.display!=='flex'&&!document.hidden)run('getData').then(apply).catch(()=>{})},60000);
+
+/* ---------- 画面 ---------- */
+function render(){if(!loaded)return;
+  const tabs=admin?[['day','シフト作成'],['month','月の一覧'],['staff','スタッフ'],['set','設定']]:[];
+  if(me&&S.staff[me])tabs.push(['my','マイシフト']);
+  if(!tabs.find(t=>t[0]===tab))tab=tabs[0]?.[0]||'none';
+  $('#nav').innerHTML=tabs.length>1?tabs.map(([k,l])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${l}</button>`).join(''):'';
+  const v=$('#v');
+  if(tab==='day')v.innerHTML=vDay();else if(tab==='month')v.innerHTML=vMonth();else if(tab==='staff')v.innerHTML=vStaff();else if(tab==='set')v.innerHTML=vSet();else if(tab==='my')v.innerHTML=vMy();
+  else v.innerHTML=`<div class="card"><b>表示できる画面がありません</b><p class="mut">管理者に確認してください。</p></div>`;
+}
+
+/* 条件メーター */
+function meters(d){const L=Object.entries(S.staff).filter(([id,s])=>s.cond&&(s.cond.wMin||s.cond.wMax||s.cond.mYen||s.cond.wDays)&&active(s,d));if(!L.length)return '';
+  const w0=addD(d,-((dow(d)+6)%7)),week=Array.from({length:7},(_,i)=>addD(w0,i)),month=daysOf(d.slice(0,7));
+  const cnt=(id,ds)=>ds.filter(x=>dayItems(x).some(it=>working(it)&&it.staffId===id)).length;
+  const head=`<div class="row sb" style="margin:16px 2px 6px"><b class="mut" style="font-size:13px">条件メーター${showMeters?`（今週 ${+w0.slice(5,7)}/${+w0.slice(8)}〜・今月）`:''}</b><button class="btn s" id="mtog">${showMeters?'隠す':'表示する'}</button></div>`;
+  if(!showMeters)return head;
+  return head+`<div class="card">`+L.map(([id,s])=>{const c=s.cond,rows=[];
+    if(c.wMin||c.wMax||c.wDays){const n=cnt(id,week),goal=+c.wMax||+c.wMin||+c.wDays||1;rows.push([`週${c.wMin&&c.wMax&&c.wMin!==c.wMax?c.wMin+'〜'+c.wMax:(c.wMax||c.wMin||c.wDays)}回${c.wNeg?'（相談可）':''}`,`今週 ${n}回`,Math.min(100,n/goal*100),c.wMin&&n<+c.wMin])}
+    if(c.mYen){const r=rateOf(id);if(!r)rows.push([`月${(+c.mYen/10000)}万円`,'時給未設定',0,false]);else{const y=month.reduce((t,x)=>t+(dayCost(x).per[id]||0),0);rows.push([`月${(+c.mYen/10000)}万円`,`見込み ${yen(y)}`,Math.min(100,y/c.mYen*100),y<c.mYen])}}
+    return rows.map(r=>`<div style="margin:4px 0 10px"><div class="row sb" style="font-size:13px"><span>${esc(s.name)}　${r[0]}</span><span class="${r[3]?'':'mut'}" style="${r[3]?'color:var(--red)':''}">${r[1]}</span></div><div class="bar"><div style="width:${r[2]}%"></div></div></div>`).join('')}).join('')+'</div>'}
+
+function candidates(d,it){const busy=new Set(dayItems(d).filter(x=>working(x)&&x!==it&&overlap(x,it)).map(x=>x.staffId));
+  const w0=addD(d,-((dow(d)+6)%7)),week=Array.from({length:7},(_,i)=>addD(w0,i));const can=canOf(d);
+  return Object.entries(S.staff).filter(([id,s])=>id!==it.ngBy&&!busy.has(id)&&active(s,d)&&!!dmOf(s)[it.duty]&&!ngOf(id,d).some(r=>overlap(r,it))&&(s.kind!=='emp'||s.candidate!==false))
+   .map(([id,s])=>{let sc=50,lab='';const ty=dmOf(s)[it.duty];
+     const raised=can.some(r=>r.staffId===id&&overlap(r,it));
+     const c=s.cond||{};const under=(c.wMin&&week.filter(x=>dayItems(x).some(y=>working(y)&&y.staffId===id)).length<+c.wMin);
+     if(s.kind==='emp'){sc=99;lab='社員・最後の手段'}else if((s.slots||[]).some(x=>+x.dow===dow(d)&&isSome(x)&&x.duty===it.duty)){sc=5;lab='時々入る曜日'}else if(raised){sc=10;lab='手挙げ済み'}else if(under){sc=20;lab='条件 未達'}else if(ty==='spot'&&s.prio){sc=30;lab='優先スポット'}else if(ty==='spot'){sc=40;lab='スポット'}else{sc=50;lab='固定（別の日）'}
+     return{id,s,sc,lab,raised}}).sort((a,b)=>a.sc-b.sc)}
+
+function vDay(){const d=cur,doc=dayDoc(d)||{},items=dayItems(d),cost=dayCost(d);
+  let h=`<div class="card"><div class="row sb"><button class="btn" data-go="-1" aria-label="前の日">‹</button><div style="text-align:center"><div style="font-size:20px;font-weight:700">${md(d)}</div><input type="date" id="dpick" value="${d}" style="min-height:34px;font-size:13px"></div><button class="btn" data-go="1" aria-label="次の日">›</button></div>
+  <div class="row" style="margin-top:8px;gap:8px 20px"><label class="chk"><input type="checkbox" id="spd" ${doc.sp?'checked':''}> 特別時給の日</label><label class="chk"><input type="checkbox" id="dashi" ${dashiOn(d)?'checked':''}> だし巻き販売の日</label></div>${doc.sp?`<div class="row" style="margin-top:8px"><span class="mut">特別時給</span><input type="number" id="spamt" value="${spRateOf(doc)}" style="width:90px"><span class="mut">円</span></div><div class="mut sm" style="margin-top:4px">この日は全員この時給になります（もともとこれより高い人はそのまま）。</div>`:''}</div>`;
+  {const conf=!!doc.conf,w=mInfo(d.slice(0,7));h+=`<div class="card ${conf?'':'warn'}" style="font-size:13px">${conf?`<b>この日のシフトは確定済みです</b><span class="mut sm">　${esc(doc.confAt||'')}</span><div class="mut sm" style="margin:4px 0 8px">スタッフには「確定」と表示されています。確定したあとに直した内容も、そのままスタッフに見えます。</div><button class="btn w" id="dconf" data-v="0">確定を取り消す（調整中に戻す）</button>`:`<b>この日はまだ確定していません</b><div class="mut sm" style="margin:4px 0 8px">スタッフには「調整中」と表示されています。予約に合わせて時間が決まったら確定してください。${w.from&&w.to?`（${mlab(d.slice(0,7))}分の申告受付：${sd(w.from)}〜${sd(w.to)}）`:''}</div><button class="btn pri w" id="dconf" data-v="1">この日のシフトを確定する</button>`}</div>`}
+  h+=meters(d);
+  h+=`<div class="leg"><span><i style="background:var(--ac)"></i>確定</span><span><i style="background:var(--acl);border:1px dashed var(--ac)"></i>調整中（手動）</span><span><i style="background:var(--redl)"></i>スポット</span><span><i style="background:var(--emp)"></i>社員</span></div>`;
+  DUTY.forEach(k=>{const L=items.map((x,i)=>({...x,i})).filter(x=>x.duty===k).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+    if(k===DASHI&&!dashiOn(d)&&!L.length)return;
+    h+=`<div class="card"><div class="row sb"><b class="mut" style="font-size:12px">${k}</b><button class="btn s" data-add="${k}">＋追加</button></div>`;
+    if(!L.length)h+=`<div class="mut sm" style="margin-top:4px">まだだれも入っていません</div>`;
+    L.forEach(it=>{const t=`${esc(it.start)}〜${esc(it.end)}`;
+      if(it.open){const cs=candidates(d,it);
+        h+=`<div class="ent open"><div class="t"><span>スポット：${it.ngBy?esc(nameOf(it.ngBy))+'「入れない」':'未定'}</span><span>${t}</span></div><div class="row sb" style="margin-top:4px"><span class="mut sm">候補（上から順におすすめ）</span><button class="btn s" data-ed="${it.i}">編集</button></div>`+
+        (cs.length?cs.slice(0,5).map(c=>`<button class="cand ${c.s.kind==='emp'?'e':''}" data-as="${it.i}" data-who="${c.id}"><span>${esc(c.s.name)}</span><span class="sm" style="color:${c.raised?'var(--ok)':c.sc<=20?'var(--ac)':'var(--mut)'}">${c.lab}</span></button>`).join(''):'<div class="mut sm">条件に合う候補がいません。「編集」から直接選べます。</div>')+`</div>`}
+      else{const s=S.staff[it.staffId]||{};const cls=s.kind==='emp'?'emp':it.st==='tent'?'tent':'conf';
+        h+=`<div class="ent ${cls}"><span>${esc(nameOf(it.staffId))}${it.st==='tent'?'（調整中）':''}${s.kind==='emp'?'（社員）':''}</span><span class="row" style="gap:6px">${t}${it.st==='tent'?`<button class="btn s ac" data-cf="${it.i}">確定する</button>`:''}<button class="btn s" data-ed="${it.i}">編集</button></span></div>`}});
+    h+='</div>'});
+  const reps=Object.values(S.reports).filter(r=>r.date===d);
+  if(reps.length)h+=`<h2>この日の申告</h2><div class="card">`+reps.map(r=>`<div class="row sb" style="font-size:14px;padding:4px 0"><span>${esc(nameOf(r.staffId))}　${r.type==='ng'?'<span class="tag r">入れない</span>':'<span class="tag" style="color:var(--ok)">出勤可能</span>'}${r.late?'<span class="tag w">締切後</span>':''}</span><span class="mut">${r.start?esc(r.start)+'〜'+esc(r.end):'終日'}</span></div>${r.memo?`<div class="mut sm">${esc(r.memo)}</div>`:''}`).join('')+'</div>';
+  h+=`<div class="foot" style="margin-top:12px"><div><div class="mut sm">この日の人件費見込み</div><div class="mut sm">${hf(cost.h)}${cost.ot?`（うち残業${hf(cost.ot)}）`:''}・社員は含めない${cost.miss?`・時給未設定${cost.miss}人`:''}</div></div><b style="font-size:20px">${yen(cost.c)}</b></div>`;
+  if(dayDoc(d))h+=`<button class="btn w" style="margin-top:10px" id="reset">この日を固定シフトから作り直す</button>`;
+  return h}
+
+function vMonth(){const m=cur.slice(0,7),ds=daysOf(m);let tc=0;
+  const w=mInfo(m);
+  let h=`<div class="card row sb"><button class="btn" data-mm="-1" aria-label="前の月">‹</button><b style="font-size:18px">${mlab(m)}</b><button class="btn" data-mm="1" aria-label="次の月">›</button></div>
+  <div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:6px">${mlab(m)}分の申告受付期間</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f">開始日<input type="date" id="wfrom" value="${esc(w.from||'')}"></label><label class="f">締切日<input type="date" id="wto" value="${esc(w.to||'')}"></label></div><div class="mut sm" style="margin-top:4px">期間中はスタッフの画面に「受付中」と出ます。締切を過ぎてから出た「入れない」には「締切後」の印が付きます。</div><button class="btn w" id="wsave" style="margin-top:8px">期間を保存</button></div>
+  <div class="card">`;
+  ds.forEach(d=>{const it=dayItems(d),op=it.filter(x=>x.open).length,tn=it.filter(x=>!x.open&&x.st==='tent').length,c=dayCost(d);tc+=c.c;
+    h+=`<button class="ent" data-day="${d}" style="background:#fff;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:10px 2px"><span>${md(d)}${dayDoc(d)?.sp?'<span class="tag w">特別時給</span>':''}${dashiOn(d)?'<span class="tag">だし巻き</span>':''}${dayDoc(d)?.conf?'<span class="tag" style="background:var(--ac);color:#fff">確定</span>':''}</span><span class="row" style="gap:4px">${op?`<span class="tag r">スポット${op}</span>`:''}${tn?`<span class="tag">調整中${tn}</span>`:''}<span class="mut sm">${it.filter(working).length}枠・${yen(c.c)}</span></span></button>`});
+  return h+`</div><div class="foot"><span class="mut sm">${mlab(m)}の人件費見込み（社員除く）</span><b style="font-size:20px">${yen(tc)}</b></div>`}
+
+function checks(){const out=[],lim=addM(today.slice(0,7),2),p=payCfg();
+  Object.entries(S.staff).forEach(([id,s])=>{const a=S.adm[id]||{};
+    if(a.check)out.push([id,a.check]);
+    if(s.until&&s.until>=today.slice(0,7)&&s.until<=lim)out.push([id,`${mlab(s.until)}で在籍終了予定`]);
+    if(s.kind!=='emp'&&!rateOf(id))out.push([id,`時給が未設定（ランク${+a.rank||1}）`])});
+  return out}
+function vStaff(){const ck=checks();let h='';
+  if(ck.length)h+=`<h2>要確認（${ck.length}件）</h2><div class="card warn">`+ck.map(([id,t])=>`<div style="font-size:14px;padding:3px 0"><b>${esc(nameOf(id))}</b>　${esc(t)}</div>`).join('')+'</div>';
+  h+=`<button class="btn pri w" id="newst" style="margin-top:8px">＋ スタッフを登録</button>`;
+  [['固定あり',s=>hasFixed(s)],['スポットのみ',s=>!isEmp(s)&&!hasFixed(s)],['社員',isEmp]].forEach(([lab,f])=>{const L=Object.entries(S.staff).filter(([,s])=>f(s)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ja'));if(!L.length)return;
+    h+=`<h2>${lab}（${L.length}人）</h2><div class="card">`+L.map(([id,s])=>{const past=s.until&&s.until<today.slice(0,7);
+      return `<button class="ent" data-st="${id}" style="background:#fff;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:10px 2px;${past?'opacity:.5':''}"><span><b>${esc(s.name)}</b>${s.prio?'<span class="tag">優先</span>':''}${s.until?`<span class="tag w">${mlab(s.until)}まで</span>`:''}${s.admin?'<span class="tag">管理者</span>':''}<div class="mut sm">${Object.entries(dmOf(s)).map(([k,t])=>isEmp(s)?k:`${k}（${DT[t]}）`).join('・')||'担当なし'}${(s.slots||[]).length?'　｜　'+sortSlots(s.slots).map(slotTxt).join(' '):''}</div></span><span class="mut">›</span></button>`}).join('')+'</div>'});
+  if(!Object.keys(S.staff).length)h+=`<div class="card mut">まだだれも登録されていません。上のボタンから登録してください。</div>`;
+  return h}
+
+function vSet(){const p=payCfg();
+  return `<h2>アプリのURL</h2><div class="card"><input id="appurl" value="${esc(S.appUrl||'')}" placeholder="https://〇〇.github.io/shift/" style="width:100%;font-size:13px"><div class="mut sm" style="margin-top:4px">このページ（GitHub Pages）のURLを入れてください。スタッフの専用リンクはこのURLから作られます。今開いているページのURLは「${esc(location.origin+location.pathname)}」です。</div><button class="btn w" id="saveurl" style="margin-top:8px">URLを保存</button></div>
+  <h2>ランク別の時給</h2><div class="card">${p.ranks.map((r,i)=>`<div class="row sb" style="margin:4px 0"><span>ランク${i+1}</span><span class="row"><input type="number" data-rk="${i}" value="${esc(r)}" placeholder="未設定" style="width:120px"><span class="mut">円</span></span></div>`).join('')}<p class="mut sm">ランクの時給を変えると、そのランクの人全員に反映されます。個別の時給はスタッフ登録で上書きできます。</p></div>
+  <h2>特別時給・残業</h2><div class="card"><div class="row sb" style="margin:4px 0"><span>特別時給の日の時給</span><span class="row"><input type="number" id="pspa" value="${+p.spRate}" style="width:100px"><span class="mut">円</span></span></div><div class="mut sm">特別時給の日は、全員がこの時給になります。もともとこれより時給が高い人は、そのままです。</div><div class="row sb" style="margin:4px 0"><span>1日あたり何時間を超えたら残業</span><span class="row"><input type="number" id="poth" value="${+p.otH}" style="width:80px"><span class="mut">時間</span></span></div><div class="row sb" style="margin:4px 0"><span>残業の割増</span><span class="row"><input type="number" id="potp" value="${+p.otP}" style="width:80px"><span class="mut">%</span></span></div></div>
+  <button class="btn pri w" id="savepay">保存</button>
+  <h2>リンクと管理者</h2><div class="card mut sm">このアプリはログインなしで、一人ずつの専用リンクで本人を見分けます。スタッフのリンクは「スタッフ」タブの登録画面からコピーできます。<br>井上さんを管理者にするときは、井上さんを登録して「管理者」にチェックし、井上さんの専用リンクを送ってください。</div>`}
+
+function vMy(){const id=me,s=S.staff[id],m=myMonth,ds=daysOf(m),off=dow(ds[0]);
+  const mine=d=>dayItems(d).filter(it=>it.staffId===id||it.ngBy===id);
+  let cal=`<div class="cal">${[...DOW].map(x=>`<span class="h">${x}</span>`).join('')}${'<span></span>'.repeat(off)}`;
+  ds.forEach(d=>{const L=mine(d),ng=ngOf(id,d).length;let c='';if(L.some(x=>x.ngBy===id)||ng&&!L.length)c='n';else if(L.some(x=>!x.open&&x.staffId===id&&stOf(x,d)==='conf'))c='c';else if(L.length)c='t';else if(Object.values(S.reports).some(x=>x.staffId===id&&x.date===d&&x.type==='can'))c='k';const off2=[2,3].includes(dow(d));cal+=off2&&!isEmp(s)?`<span class="d x ${d===today?'td':''}" aria-label="${md(d)} 定休日">${+d.slice(8)}</span>`:`<button class="d ${c} ${off2&&!c?'g':''} ${d===today?'td':''}" data-cal="${d}" aria-label="${md(d)}${off2?' 定休日':''}">${+d.slice(8)}</button>`});
+  cal+='</div>';
+  const nexts=[];for(let i=0;i<45&&nexts.length<5;i++){const d=addD(today,i);mine(d).filter(x=>x.staffId===id&&!x.open).forEach(x=>nexts.push([d,x]))}
+  const myReps=Object.entries(S.reports).filter(([,r])=>r.staffId===id&&r.date>=today).sort((a,b)=>a[1].date.localeCompare(b[1].date));
+  const wins=openWins();const deadline=wins.length?'':'受付期間が過ぎたあとも申告はできます。';
+  let h=(s.kind!=='emp'?wins.map(([mm,w])=>`<div class="card" style="background:var(--acl);border:1px solid var(--ac);font-size:14px"><b>${mlab(mm)}分の申告を受付中</b>（${sd(w.to)}まで）<div class="mut sm">出られない日は、この期間中に入力してください。</div></div>`).join(''):'')+`<div class="card"><div class="mut sm">${esc(sanOf(id))}のシフト</div><div class="row sb"><button class="btn s" data-my="-1" aria-label="前の月">‹</button><b style="font-size:20px">${mlab(m)}</b><button class="btn s" data-my="1" aria-label="次の月">›</button></div><div style="margin-top:8px">${cal}</div><div class="leg"><span><i style="background:var(--ac)"></i>確定</span><span><i style="background:var(--acl);border:1px dashed var(--ac)"></i>調整中</span><span><i style="background:#fff;border:2px solid var(--ok)"></i>出勤可能を入力済み</span><span><i style="background:#F1F3F5"></i>取り消し線＝入れない申告済み</span><span><i style="background:#E9ECEF"></i>${isEmp(s)?'グレー':'／'}＝定休日（火・水）</span></div></div>`;
+  h+=`<h2>次のシフト</h2>`+(nexts.length?nexts.map(([d,x])=>`<div class="card row sb"><div><b>${md(d)}</b><div class="mut">${esc(x.duty)} ${esc(x.start)}〜${esc(x.end)}</div></div>${stOf(x,d)==='tent'?'<span class="ent tent" style="width:auto;margin:0;padding:2px 10px;font-size:12px">調整中</span>':'<span class="ent conf" style="width:auto;margin:0;padding:2px 10px;font-size:12px">確定</span>'}</div>`).join(''):'<div class="card mut">予定されているシフトはありません</div>');
+  if(s.kind!=='emp'){h+=`<div class="row" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr"><button class="btn red" data-rep="ng" style="min-height:48px;font-weight:700">入れない日を申告</button><button class="btn okb" data-rep="can" style="min-height:48px;font-weight:700">出勤可能な日を入力</button></div><p class="mut sm" style="margin:6px 2px">カレンダーの日付をタップしても入力できます。${deadline}</p>`;
+    if(myReps.length)h+=`<h2>出した申告</h2><div class="card">`+myReps.map(([rid,r])=>`<div class="row sb" style="padding:4px 0"><span>${md(r.date)} ${r.type==='ng'?'<span class="tag r">入れない</span>':'<span class="tag" style="color:var(--ok)">出勤可能</span>'}<span class="mut sm"> ${r.start?esc(r.start)+'〜'+esc(r.end):'終日'}</span></span><button class="btn s" data-delrep="${rid}">取り消す</button></div>`).join('')+'</div>'}
+  h+=`<div class="card warn" style="margin-top:10px;font-size:13px">前日・当日の急な欠勤は、アプリではなくお電話でご連絡ください。</div>`;
+  return h}
+
+/* ---------- モーダル ---------- */
+const ov=$('#ov'),ovb=$('#ovb');
+const openOv=html=>{ovb.innerHTML=html;ov.style.display='block';document.body.style.overflow='hidden'};
+const closeOv=()=>{ov.style.display='none';ovb.innerHTML='';document.body.style.overflow=''};
+ov.addEventListener('click',e=>{if(e.target===ov)closeOv()});
+
+function staffForm(id){const s=id?JSON.parse(JSON.stringify(S.staff[id])):{name:'',kind:'part',dm:{},duties:[],slots:[],cond:{}},a=id?{...(S.adm[id]||{})}:{rank:1};if(!s.dm)s.dm=dmOf(s);
+  const F={id,s,a};staffForm.F=F;drawStaffForm()}
+function drawStaffForm(){const{id,s,a}=staffForm.F,emp=s.kind==='emp',p=payCfg();const months=[];for(let i=-12;i<=30;i++)months.push(addM(today.slice(0,7),i));const untilMs=[];for(let m='2027-01';untilMs.length<48;m=addM(m,1))untilMs.push(m);
+  const mo=(sel,none)=>`<option value="">${none}</option>`+(none==='期限なし'?untilMs:months).map(m=>`<option value="${m}" ${m===sel?'selected':''}>${mlab(m)}${none==='期限なし'?'まで':''}</option>`).join('');
+  let h=`<div class="row sb"><b style="font-size:18px">${id?esc(s.name)||'スタッフ':'スタッフを登録'}</b><button class="btn s" data-x>閉じる</button></div>
+  <div class="card" style="margin-top:10px"><label class="f">名前<input id="fn" value="${esc(s.name)}" placeholder="敬称なしで入力"></label><div class="mut sm" style="margin-top:4px">敬称なしで入力（名字だけでもフルネームでもOK）。スタッフ側の画面には自動で「さん」が付きます。</div>
+  </div>
+  <div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:6px">専用リンク</div>${s.link?`<input id="flink" readonly value="${esc(s.link)}" style="width:100%;font-size:13px"><div class="row" style="margin-top:6px"><button class="btn s ac" data-copy>コピー</button><button class="btn s" data-relink>リンクを作り直す</button></div><div class="mut sm" style="margin-top:4px">このリンクをLINEなどで本人に送ってください。ログインなしで本人の画面が開きます。人に知られてしまったら「作り直す」で古いリンクを使えなくできます。</div>`:(S.appUrl?'<div class="mut sm">保存すると、本人に送る専用リンクがここに出ます。</div>':'<div class="mut sm" style="color:var(--red)">先に「設定」タブで、アプリのURL（/exec で終わるもの）を入れてください。入れると、ここに専用リンクが出ます。</div>')}
+  <label class="chk" style="margin-top:8px"><input type="checkbox" id="fadm" ${s.admin?'checked':''}> 管理者（シフト作成・スタッフ登録ができる）</label></div>
+  <div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:6px">区分</div><div class="seg" style="grid-template-columns:1fr 1fr"><button data-kind="part" class="${!emp?'on':''}">アルバイト</button><button data-kind="emp" class="${emp?'on emp':''}">社員</button></div>${emp?'<div class="mut sm" style="margin-top:6px">社員は、時給・固定枠・条件・「入れない」申告の欄が出ません。</div>':''}</div>
+  <div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:6px">担当できる仕事</div>${emp?`<div class="row">${DUTY.map(k=>`<label class="chk"><input type="checkbox" data-duty="${k}" ${s.dm[k]?'checked':''}> ${k}</label>`).join('')}</div>`:`<div class="mut sm" style="margin-bottom:6px">仕事ごとに、固定で入るか、スポット（相談して入る）かを選びます。</div>`+DUTY.map(k=>`<div class="row sb" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><b style="width:6.5em;flex:none;font-size:14px">${k}</b><div class="seg" style="flex:1;min-width:0;max-width:300px">${[['','なし'],['fixed','固定'],['spot','スポット']].map(([v,l])=>`<button data-dt="${k}" data-v="${v}" class="${(s.dm[k]||'')===v?'on':''}" style="min-height:40px;font-size:13px;padding:0 2px">${l}</button>`).join('')}</div></div>`).join('')+(Object.values(s.dm).includes('spot')?`<label class="chk" style="margin-top:8px"><input type="checkbox" id="fprio" ${s.prio?'checked':''}> 優先スポット要員（候補で上に出す）</label>`:'')}</div>`;
+  if(!emp){h+=`<div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:6px">時給</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f">ランク<select id="frk">${p.ranks.map((r,i)=>`<option value="${i+1}" ${(+a.rank||1)===i+1?'selected':''}>ランク${i+1}${r?'（'+r+'円）':'（未設定）'}</option>`).join('')}</select></label><label class="f">個別に上書き<input id="frt" type="number" value="${esc(a.rate||'')}" placeholder="なし"></label></div></div>`;
+    const fx=DUTY.filter(k=>s.dm[k]==='fixed');if(fx.length){h+=`<div class="card"><div class="mut sm" style="font-weight:700">固定枠</div><div class="mut sm">基本＝シフトの下書きに自動で入る枠（申告や予約数で外すこともある）／時々＝下書きには入れず、その曜日にスポットが出たら候補のいちばん上に出す枠。一覧では基本は「金」、時々は「(木)」と表示します。</div>`+(s.slots||[]).map((x,i)=>`<div class="slot"><select data-sl="${i}" data-k="dow">${WEEK.map(j=>`<option value="${j}" ${+x.dow===j?'selected':''}>${DOW[j]}曜</option>`).join('')}</select><select data-sl="${i}" data-k="start">${topt(x.start)}</select><select data-sl="${i}" data-k="end">${topt(x.end)}</select><select data-sl="${i}" data-k="duty">${(fx.includes(x.duty)?fx:[...fx,x.duty]).map(k=>`<option ${x.duty===k?'selected':''}>${k}</option>`).join('')}</select><select data-sl="${i}" data-k="level"><option ${!isSome(x)?'selected':''}>基本</option><option ${isSome(x)?'selected':''}>時々</option></select><button class="btn s" data-dsl="${i}" aria-label="この枠を削除">×</button></div>`).join('')+`<button class="btn w" data-asl style="margin-top:8px;border-style:dashed;color:var(--ac)">＋ 枠を追加</button></div>`}
+    const c=s.cond||{};h+=`<div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:6px">条件（任意）</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f">週◯回以上<input id="cwmin" type="number" value="${esc(c.wMin||'')}"></label><label class="f">週◯回まで<input id="cwmax" type="number" value="${esc(c.wMax||'')}"></label><label class="chk" style="grid-column:1/-1;justify-self:start"><input type="checkbox" id="cwneg" ${c.wNeg?'checked':''}> 週の回数は相談可</label><label class="f">月◯円以上<input id="cmy" type="number" value="${esc(c.mYen||'')}" placeholder="例：100000"></label><label class="f">時間帯<input id="ctm" value="${esc(c.time||'')}" placeholder="例：18:00〜22:00"></label><label class="chk" style="grid-column:1/-1;justify-self:start"><input type="checkbox" id="ctneg" ${c.tNeg?'checked':''}> 時間帯は相談可</label></div><div class="mut sm" style="margin-top:4px">入れると、シフト作成画面の条件メーターに出ます。</div></div>`}
+  else{h+=`<div class="card"><label class="chk" style="margin:2px 0"><input type="checkbox" id="fic" ${s.inCost?'checked':''}> 人件費の見込みに含める</label><br><label class="chk" style="margin:6px 0"><input type="checkbox" id="fcd" ${s.candidate!==false?'checked':''}> スポットの候補に出す（いちばん下）</label></div>`}
+  if(!emp)h+=`<div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:6px">在籍</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f">開始<select id="ffr">${mo(s.from,'指定なし')}</select></label><label class="f">いつまで<select id="fun">${mo(s.until,'期限なし')}</select></label></div><div class="mut sm" style="margin-top:4px">「いつまで」を過ぎた月は、固定枠にも候補にも出なくなります。2か月前から要確認に出ます。</div></div>`;
+  h+=`<div class="card"><label class="f">備考<textarea id="fnote" placeholder="例：月10万円以上稼ぎたい／大学4年、3月で卒業予定">${esc(a.note||'')}</textarea></label><div class="mut sm">管理者だけが見られます。</div></div>
+  <div class="card warn"><label class="f" style="color:#8A5200">要確認メモ<input id="fck" value="${esc(a.check||'')}" placeholder="例：「時々」入る曜日を本人に確認"></label><div class="mut sm">入れると、スタッフ画面の上の要確認に出ます。済んだら消してください。</div></div>
+  <button class="btn pri w" id="fsave" style="min-height:48px">保存</button>${id?`<button class="btn red w" id="fdel" style="margin-top:8px">このスタッフを削除</button>`:''}`;
+  openOv(h)}
+function readStaffForm(){const F=staffForm.F,s=F.s,a=F.a,g=i=>document.getElementById(i);
+  s.name=g('fn').value.trim();s.admin=g('fadm').checked;
+  if(ovb.querySelector('[data-duty]'))s.dm=Object.fromEntries([...ovb.querySelectorAll('[data-duty]')].filter(x=>x.checked).map(x=>[x.dataset.duty,'spot']));
+  s.duties=Object.keys(s.dm||{});
+  if(g('fprio'))s.prio=g('fprio').checked;
+  if(g('frk')){a.rank=+g('frk').value;a.rate=+g('frt').value||''}
+  ovb.querySelectorAll('[data-sl]').forEach(x=>{const o=s.slots[+x.dataset.sl];o[x.dataset.k]=x.dataset.k==='dow'?+x.value:x.value});
+  if(g('cwmin'))s.cond={wMin:+g('cwmin').value||'',wMax:+g('cwmax').value||'',mYen:+g('cmy').value||'',time:g('ctm').value.trim(),wNeg:g('cwneg').checked,tNeg:g('ctneg').checked};
+  if(g('fic')){s.inCost=g('fic').checked;s.candidate=g('fcd').checked}
+  if(g('ffr')){s.from=g('ffr').value;s.until=g('fun').value}
+  a.note=g('fnote').value;a.check=g('fck').value.trim()}
+async function saveStaff(){readStaffForm();const F=staffForm.F,s=F.s,a=F.a;if(!s.name){msg('名前を入れてください');return}
+  if(s.kind==='emp'){s.slots=[];s.cond={};s.from='';s.until='';s.prio=false}
+  else{const fx=Object.keys(s.dm).filter(k=>s.dm[k]==='fixed');s.slots=(s.slots||[]).filter(x=>fx.includes(x.duty));if(!Object.values(s.dm).includes('spot'))s.prio=false}
+  s.duties=Object.keys(s.dm);
+  const id=F.id||uid();
+  const ok=await save('saveStaff',[id,s,a]);if(ok)closeOv()}
+
+function entryForm(i,duty){const d=cur,items=dayItems(d),it=i!=null?items[i]:{duty,start:'10:00',end:'15:00',st:'conf',staffId:''};
+  const L=Object.entries(S.staff).filter(([,s])=>active(s,d)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ja'));
+  openOv(`<div class="row sb"><b style="font-size:18px">${md(d)}　${i!=null?'枠を編集':'枠を追加'}</b><button class="btn s" data-x>閉じる</button></div>
+  <div class="card" style="margin-top:10px;display:grid;gap:10px"><label class="f">人<select id="es"><option value="">（未定：スポット）</option>${L.map(([id,s])=>`<option value="${id}" ${it.staffId===id&&!it.ngBy?'selected':''}>${esc(s.name)}（${kindLab(s)}）</option>`).join('')}</select></label>
+  <label class="f">仕事<select id="ek">${DUTY.filter(k=>k!==DASHI||dashiOn(d)||it.duty===DASHI).map(k=>`<option ${it.duty===k?'selected':''}>${k}</option>`).join('')}</select></label>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f">開始<select id="ea">${topt(it.start)}</select></label><label class="f">終了<select id="eb">${topt(it.end)}</select></label></div>
+  <label class="f">状態<select id="et"><option value="conf" ${it.st!=='tent'?'selected':''}>確定</option><option value="tent" ${it.st==='tent'?'selected':''}>調整中</option></select></label></div>
+  <button class="btn pri w" id="esave" data-i="${i??''}" style="min-height:48px">保存</button>${i!=null?`<button class="btn red w" id="edel" data-i="${i}" style="margin-top:8px">この枠を削除</button>`:''}`)}
+
+function dayView(d){const id=me,L=dayItems(d).filter(it=>it.staffId===id&&!it.open),reps=Object.entries(S.reports).filter(([,r])=>r.staffId===id&&r.date===d),past=d<today;
+  openOv(`<div class="row sb"><b style="font-size:18px">${md(d)}</b><button class="btn s" data-x>閉じる</button></div>
+  <div class="card" style="margin-top:10px"><div class="mut sm" style="font-weight:700;margin-bottom:4px">この日のシフト</div>${L.length?L.map(x=>`<div class="row sb" style="padding:3px 0"><span>${esc(x.duty)} ${esc(x.start)}〜${esc(x.end)}</span>${stOf(x,d)==='tent'?'<span class="tag">調整中</span>':'<span class="tag" style="background:var(--ac);color:#fff">確定</span>'}</div>`).join(''):'<div class="mut">入っていません</div>'}</div>
+  ${reps.length?`<div class="card"><div class="mut sm" style="font-weight:700;margin-bottom:4px">出した申告</div>`+reps.map(([rid,r])=>`<div class="row sb" style="padding:3px 0"><span>${r.type==='ng'?'<span class="tag r">入れない</span>':'<span class="tag" style="color:var(--ok)">出勤可能</span>'}<span class="mut sm"> ${r.start?esc(r.start)+'〜'+esc(r.end):'終日'}</span></span>${past?'':`<button class="btn s" data-delrep="${rid}">取り消す</button>`}</div>`).join('')+'</div>':''}
+  ${isEmp(S.staff[id])?'':past?'<p class="mut sm">過ぎた日は入力できません。</p>':`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn red" data-rep="ng" data-d="${d}" style="min-height:48px;font-weight:700">入れません😿</button><button class="btn okb" data-rep="can" data-d="${d}" style="min-height:48px;font-weight:700">入れます😸</button></div>`}`)}
+function repForm(type,date){const t=type==='ng';
+  openOv(`<div class="row sb"><b style="font-size:18px">${date?md(date)+(t?'は入れません😿':'は入れます😸'):(t?'入れない日を申告':'出勤可能な日を入力')}</b><button class="btn s" data-x>閉じる</button></div>
+  <div class="card" style="margin-top:10px;display:grid;gap:10px">${date?`<input type="hidden" id="rd" value="${date}">`:`<label class="f">日にち<input type="date" id="rd" value="${addD(today,1)}" min="${today}"></label>`}
+  <label class="chk"><input type="checkbox" id="rall" checked> ${t?'終日入れない':'時間はいつでもOK'}</label>
+  <div id="rtm" style="display:none;grid-template-columns:1fr 1fr;gap:8px"><label class="f">から<select id="ra">${topt('10:00')}</select></label><label class="f">まで<select id="rb">${topt('15:00')}</select></label></div>
+  <label class="f">ひとこと（任意）<input id="rm" placeholder="${t?'例：テストのため':'例：朝食なら入れます'}"></label></div>
+  <p class="mut sm">前日・当日の急な欠勤は、お電話でご連絡ください。</p>
+  <button class="btn pri w" id="rsave" data-type="${type}" style="min-height:48px">送る</button>`)}
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-x]');if(!b||b.closest('#cf'))return;const D=b.dataset;
+  if(D.tab){tab=D.tab;render();scrollTo(0,0);return}
+  if('x' in D){closeOv();return}
+  if(D.go){cur=addD(cur,+D.go);render();return}
+  if(D.mm){cur=addM(cur.slice(0,7),+D.mm)+'-01';render();return}
+  if(D.day){cur=D.day;tab='day';render();scrollTo(0,0);return}
+  if(D.my){myMonth=addM(myMonth,+D.my);render();return}
+  if(D.st){staffForm(D.st);return}
+  if(b.id==='newst'){staffForm(null);return}
+  if(D.kind){readStaffForm();const S2=staffForm.F.s;if(D.kind==='emp'&&S2.kind!=='emp')S2.dm=Object.fromEntries(Object.keys(S2.dm).map(k=>[k,'spot']));S2.kind=D.kind;drawStaffForm();return}
+  if(D.dt){readStaffForm();const S2=staffForm.F.s;if(D.v)S2.dm[D.dt]=D.v;else delete S2.dm[D.dt];drawStaffForm();return}
+  if('asl' in D){readStaffForm();(staffForm.F.s.slots=staffForm.F.s.slots||[]).push({dow:5,start:'06:30',end:'10:30',duty:DUTY.find(k=>staffForm.F.s.dm[k]==='fixed')||'朝食',level:'基本'});drawStaffForm();return}
+  if(D.dsl){readStaffForm();staffForm.F.s.slots.splice(+D.dsl,1);drawStaffForm();return}
+  if('copy' in D){const i=$('#flink');i.select();i.setSelectionRange(0,999);let ok=false;if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(i.value).then(()=>msg('コピーしました'),()=>{try{document.execCommand('copy');msg('コピーしました')}catch(_){msg('選択したので、長押しでコピーしてください')}});return}try{ok=document.execCommand('copy')}catch(_){}if(!ok&&navigator.clipboard){navigator.clipboard.writeText(i.value).then(()=>msg('コピーしました'),()=>msg('選択したので、長押しでコピーしてください'));return}msg(ok?'コピーしました':'選択したので、長押しでコピーしてください');return}
+  if('relink' in D){if(!await ask('リンクを作り直しますか？今のリンクは使えなくなるので、新しいリンクを送り直してください。'))return;const id=staffForm.F.id;if(await save('resetLink',[id],'作り直しました')){staffForm(id)}return}
+  if(b.id==='fsave'){saveStaff();return}
+  if(b.id==='fdel'){if(!await ask(nameOf(staffForm.F.id)+' を削除しますか？'))return;const id=staffForm.F.id;if(await save('deleteStaff',[id],'削除しました'))closeOv();return}
+  if(D.add){entryForm(null,D.add);return}
+  if(D.ed){entryForm(+D.ed);return}
+  if(D.cf){const it=dayItems(cur);it[+D.cf].st='conf';persist(cur,it,{},'確定しました');return}
+  if(D.as){const it=dayItems(cur),x=it[+D.as];x.was=x.ngBy||'';x.staffId=D.who;x.st='conf';persist(cur,it,{},nameOf(D.who)+' に決めました');return}
+  if(b.id==='esave'){const it=dayItems(cur),o={staffId:$('#es').value,duty:$('#ek').value,start:$('#ea').value,end:$('#eb').value,st:$('#et').value};if(mins(o.end)<=mins(o.start)){msg('終了は開始より後にしてください');return}
+    if(D.i!=='')Object.assign(it[+D.i],o);else it.push({id:uid(),...o});if(await persist(cur,it))closeOv();return}
+  if(b.id==='edel'){const it=dayItems(cur);it.splice(+D.i,1);if(await persist(cur,it,{},'削除しました'))closeOv();return}
+  if(b.id==='wsave'){const m=cur.slice(0,7),w=mInfo(m),f=$('#wfrom').value,t=$('#wto').value;if(f&&t&&t<f){msg('締切日は開始日より後にしてください');return}save('saveMonth',[m,{from:f,to:t,confirmed:!!w.confirmed}],'期間を保存しました');return}
+  if(b.id==='dconf'){const v=D.v==='1';if(!await ask(v?md(cur)+'のシフトを確定しますか？スタッフの画面が「確定」になります。':md(cur)+'の確定を取り消して、調整中に戻しますか？'))return;persist(cur,dayItems(cur),{conf:v},v?'確定しました':'調整中に戻しました');return}
+  if(b.id==='mconf'){const m=cur.slice(0,7),w=mInfo(m),v=D.v==='1';if(!await ask(v?mlab(m)+'のシフトを確定しますか？スタッフの画面が「確定」になります。':mlab(m)+'の確定を取り消して、調整中に戻しますか？'))return;save('saveMonth',[m,{from:w.from||'',to:w.to||'',confirmed:v}],v?'確定しました':'調整中に戻しました');return}
+  if(b.id==='mtog'){showMeters=!showMeters;try{localStorage.setItem('shiftMeters',showMeters?'1':'0')}catch(_){}render();return}
+  if(b.id==='reset'){if(!await ask('この日の手直しを消して、固定シフトから作り直しますか？'))return;save('deleteDay',[cur],'作り直しました');return}
+  if(b.id==='saveurl'){save('saveAppUrl',[$('#appurl').value]);return}
+  if(b.id==='savepay'){const p=payCfg();const o={ranks:p.ranks.map((_,i)=>{const v=document.querySelector(`[data-rk="${i}"]`).value;return v?+v:''}),spRate:+$('#pspa').value||1300,otH:+$('#poth').value||8,otP:+$('#potp').value||0};save('savePay',[o]);return}
+  if(D.cal){dayView(D.cal);return}
+  if(D.rep){repForm(D.rep,D.d);return}
+  if(b.id==='rsave'){const d=$('#rd').value;if(!d){msg('日にちを選んでください');return}const all=$('#rall').checked;const r={staffId:me,type:D.type,date:d,start:all?'':$('#ra').value,end:all?'':$('#rb').value,memo:$('#rm').value.trim(),at:new Date().toISOString()};
+    if(!all&&mins(r.end)<=mins(r.start)){msg('時間を確認してください');return}
+    if(Object.values(S.reports).some(x=>x.staffId===me&&x.date===d&&x.type===D.type)){msg('この日はもう申告しています');return}
+    const w=mInfo(d.slice(0,7));if(D.type==='ng'&&w.to&&today>w.to)r.late=true;
+    if(await save('addReport',[r],'送りました'))closeOv();return}
+  if(D.delrep){if(!await ask('この申告を取り消しますか？'))return;if(await save('deleteReport',[D.delrep],'取り消しました')&&ov.style.display==='block')closeOv();return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='dpick'&&t.value){cur=t.value;render()}
+  if(t.id==='spd'){const doc=dayDoc(cur);const items=dayItems(cur);persist(cur,items,{sp:t.checked,spAmt:+doc?.spAmt>=500?+doc.spAmt:''})}
+  if(t.id==='dashi'){const items=dayItems(cur);persist(cur,items,{dashi:t.checked},t.checked?'だし巻き販売の日にしました':'だし巻き販売をなしにしました')}
+  if(t.id==='spamt'){const v=+t.value||0;if(v&&v<500){msg('時給の金額（例：1300）を入れてください');return}const items=dayItems(cur);persist(cur,items,{sp:true,spAmt:v})}
+  if(t.id==='rall'){$('#rtm').style.display=t.checked?'none':'grid'}
+});
+</script>
+</body>
+</html>
