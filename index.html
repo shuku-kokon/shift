@@ -146,7 +146,7 @@ const active=(s,d)=>{const m=d.slice(0,7);return(!s.from||s.from<=m)&&(!s.until|
 const inCost=id=>{const s=S.staff[id];return s&&(s.kind!=='emp'||s.inCost)};
 
 /* ---------- 1日のシフト ---------- */
-function defaultItems(d){const out=[],w=dow(d);
+function defaultItems(d){const out=[],w=dow(d);if(S.slotUntil&&d.slice(0,7)>S.slotUntil)return out;
   Object.entries(S.staff).forEach(([id,s])=>{if(isEmp(s)||!active(s,d))return;(s.slots||[]).forEach((x,i)=>{if(+x.dow===w&&!isSome(x))out.push({id:id+'_'+i,staffId:id,duty:x.duty,start:x.start,end:x.end,st:'conf'})})});
   return out}
 const dayDoc=d=>S.shifts[d]||null;
@@ -166,7 +166,7 @@ function dayCost(d){const doc=dayDoc(d)||{},p=payCfg(),lim=+p.otH||8,mul=1+(+p.o
 const persist=(d,items,extra={},ok)=>{const doc=dayDoc(d)||{};const clean=items.map(({open,ngBy,...x})=>x);return save('saveDay',[d,{items:clean,sp:!!doc.sp,spAmt:+doc.spAmt>=500?+doc.spAmt:'',dashi:doc.dashi===true?true:doc.dashi===false?false:null,conf:!!doc.conf,...extra}],ok)};
 
 /* ---------- 起動 ---------- */
-function apply(d){if(!d||!d.ok){loaded=true;admin=false;me=null;$('#nav').innerHTML='';$('#v').innerHTML='<div class="card"><b>リンクが正しくありません</b><p class="mut">管理者から届いた、あなた専用のリンクを開いてください。リンクが新しくなっている場合は、最新のものを使ってください。</p></div>';return}S.staff=d.staff||{};S.shifts=d.shifts||{};S.months=d.months||{};S.reports=d.reports||{};S.adm=d.adm||{};S.pay=d.pay||null;admin=!!d.admin;me=d.me||null;S.appUrl=d.appUrl||'';loaded=true;if(!tab)tab=admin?'day':'my';render()}
+function apply(d){if(!d||!d.ok){loaded=true;admin=false;me=null;$('#nav').innerHTML='';$('#v').innerHTML='<div class="card"><b>リンクが正しくありません</b><p class="mut">管理者から届いた、あなた専用のリンクを開いてください。リンクが新しくなっている場合は、最新のものを使ってください。</p></div>';return}S.staff=d.staff||{};S.shifts=d.shifts||{};S.months=d.months||{};S.reports=d.reports||{};S.adm=d.adm||{};S.pay=d.pay||null;admin=!!d.admin;me=d.me||null;S.appUrl=d.appUrl||'';S.slotUntil=d.slotUntil||'';loaded=true;if(!tab)tab=admin?'day':'my';render()}
 function start(){run('getData').then(apply).catch(e=>{$('#v').innerHTML='<div class="card"><b>読み込めませんでした</b><p class="mut">'+esc((e&&e.message)||'')+'</p></div>'})}
 if(!API_OK){$('#v').innerHTML='<div class="card"><b>設定が必要です</b><p class="mut">config.js の API_URL に、Apps Script の「/exec」で終わるURLを貼って、GitHubに入れてください。</p></div>'}
 else if(!KEY){$('#v').innerHTML='<div class="card"><b>リンクが正しくありません</b><p class="mut">管理者から届いた、あなた専用のリンクを開いてください。</p></div>'}
@@ -219,7 +219,7 @@ function vDay(){const d=cur,doc=dayDoc(d)||{},items=dayItems(d),cost=dayCost(d);
         h+=`<div class="ent open"><div class="t"><span>スポット：${it.ngBy?esc(nameOf(it.ngBy))+'「入れない」':'未定'}</span><span>${t}</span></div><div class="row sb" style="margin-top:4px"><span class="mut sm">候補（上から順におすすめ）</span><button class="btn s" data-ed="${it.i}">編集</button></div>`+
         (cs.length?cs.slice(0,5).map(c=>`<button class="cand ${c.s.kind==='emp'?'e':''}" data-as="${it.i}" data-who="${c.id}"><span>${esc(c.s.name)}</span><span class="sm" style="color:${c.raised?'var(--ok)':c.sc<=20?'var(--ac)':'var(--mut)'}">${c.lab}</span></button>`).join(''):'<div class="mut sm">条件に合う候補がいません。「編集」から直接選べます。</div>')+`</div>`}
       else{const s=S.staff[it.staffId]||{};const cls=s.kind==='emp'?'emp':it.st==='tent'?'tent':'conf';
-        h+=`<div class="ent ${cls}"><span>${esc(nameOf(it.staffId))}${it.st==='tent'?'（調整中）':''}${s.kind==='emp'?'（社員）':''}</span><span class="row" style="gap:6px">${t}${it.st==='tent'?`<button class="btn s ac" data-cf="${it.i}">確定する</button>`:''}<button class="btn s" data-ed="${it.i}">編集</button></span></div>`}});
+        h+=`<div class="ent ${cls}"><span>${esc(nameOf(it.staffId))}${s.kind==='emp'?'（社員）':''}</span><span class="row" style="gap:6px">${t}${it.st==='tent'?`<button class="btn s ac" data-cf="${it.i}">確定する</button>`:''}<button class="btn s" data-ed="${it.i}">編集</button></span></div>`}});
     h+='</div>'});
   const reps=Object.values(S.reports).filter(r=>r.date===d);
   if(reps.length)h+=`<h2>この日の申告</h2><div class="card">`+reps.map(r=>`<div class="row sb" style="font-size:14px;padding:4px 0"><span>${esc(nameOf(r.staffId))}　${r.type==='ng'?'<span class="tag r">入れない</span>':'<span class="tag" style="color:var(--ok)">出勤可能</span>'}${r.late?'<span class="tag w">締切後</span>':''}</span><span class="mut">${r.start?esc(r.start)+'〜'+esc(r.end):'終日'}</span></div>${r.memo?`<div class="mut sm">${esc(r.memo)}</div>`:''}`).join('')+'</div>';
@@ -253,6 +253,8 @@ function vStaff(){const ck=checks();let h='';
 
 function vSet(){const p=payCfg();
   return `<h2>アプリのURL</h2><div class="card"><input id="appurl" value="${esc(S.appUrl||'')}" placeholder="https://〇〇.github.io/shift/" style="width:100%;font-size:13px"><div class="mut sm" style="margin-top:4px">このページ（GitHub Pages）のURLを入れてください。スタッフの専用リンクはこのURLから作られます。今開いているページのURLは「${esc(location.origin+location.pathname)}」です。</div><button class="btn w" id="saveurl" style="margin-top:8px">URLを保存</button></div>
+  <h2>基本枠（固定シフト）を使う期間</h2><div class="card"><label class="f">基本枠を下書きに入れる最後の月<select id="slotuntil"><option value="">ずっと使う</option>${(()=>{const L=[];for(let m=addM(today.slice(0,7),-1);L.length<24;m=addM(m,1))L.push(m);if(S.slotUntil&&!L.includes(S.slotUntil))L.unshift(S.slotUntil);return L.map(m=>`<option value="${m}" ${m===S.slotUntil?'selected':''}>${mlab(m)}まで</option>`).join('')})()}</select></label><div class="mut sm" style="margin-top:4px">選んだ月より後は、基本枠が自動で入らなくなります（スタッフ登録の固定枠は消えないので、あとで延ばせば元に戻ります）。</div><button class="btn w" id="saveslot" style="margin-top:8px">期間を保存</button>
+  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><label class="f">この日以降の未確定の日を白紙に戻す<input type="date" id="clrfrom" value="${S.slotUntil?addM(S.slotUntil,1)+'-01':''}"></label><div class="mut sm" style="margin-top:4px">手直しして保存してある日の内容を消します。確定済みの日は残します。基本枠を使う期間と合わせて使うと、その日以降がまっさらになります。</div><button class="btn red w" id="clrbtn" style="margin-top:8px">白紙に戻す</button></div></div>
   <h2>ランク別の時給</h2><div class="card">${p.ranks.map((r,i)=>`<div class="row sb" style="margin:4px 0"><span>ランク${i+1}</span><span class="row"><input type="number" data-rk="${i}" value="${esc(r)}" placeholder="未設定" style="width:120px"><span class="mut">円</span></span></div>`).join('')}<p class="mut sm">ランクの時給を変えると、そのランクの人全員に反映されます。個別の時給はスタッフ登録で上書きできます。</p></div>
   <h2>特別時給・残業</h2><div class="card"><div class="row sb" style="margin:4px 0"><span>特別時給の日の時給</span><span class="row"><input type="number" id="pspa" value="${+p.spRate}" style="width:100px"><span class="mut">円</span></span></div><div class="mut sm">特別時給の日は、全員がこの時給になります。もともとこれより時給が高い人は、そのままです。</div><div class="row sb" style="margin:4px 0"><span>1日あたり何時間を超えたら残業</span><span class="row"><input type="number" id="poth" value="${+p.otH}" style="width:80px"><span class="mut">時間</span></span></div><div class="row sb" style="margin:4px 0"><span>残業の割増</span><span class="row"><input type="number" id="potp" value="${+p.otP}" style="width:80px"><span class="mut">%</span></span></div></div>
   <button class="btn pri w" id="savepay">保存</button>
@@ -324,7 +326,7 @@ async function saveStaff(){readStaffForm();const F=staffForm.F,s=F.s,a=F.a;if(!s
 function entryForm(i,duty){const d=cur,items=dayItems(d),it=i!=null?items[i]:{duty,start:drOf(duty)[2],end:drOf(duty)[3],st:'conf',staffId:''};
   const L=Object.entries(S.staff).filter(([,s])=>active(s,d)).sort((a,b)=>a[1].name.localeCompare(b[1].name,'ja'));
   openOv(`<div class="row sb"><b style="font-size:18px">${md(d)}　${i!=null?'枠を編集':'枠を追加'}</b><button class="btn s" data-x>閉じる</button></div>
-  <div class="card" style="margin-top:10px;display:grid;gap:10px"><label class="f">人<select id="es"><option value="">（未定：スポット）</option>${L.map(([id,s])=>`<option value="${id}" ${it.staffId===id&&!it.ngBy?'selected':''}>${esc(s.name)}（${kindLab(s)}）</option>`).join('')}</select></label>
+  <div class="card" style="margin-top:10px;display:grid;gap:10px"><label class="f">スタッフ<select id="es"><option value="">（未定：スポット）</option>${L.map(([id,s])=>`<option value="${id}" ${it.staffId===id&&!it.ngBy?'selected':''}>${esc(s.name)}（${kindLab(s)}）</option>`).join('')}</select></label>
   <label class="f">仕事<select id="ek">${DUTY.filter(k=>k!==DASHI||dashiOn(d)||it.duty===DASHI).map(k=>`<option ${it.duty===k?'selected':''}>${k}</option>`).join('')}</select></label>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f">開始<select id="ea">${dopt(it.duty,it.start)}</select></label><label class="f">終了<select id="eb">${dopt(it.duty,it.end)}</select></label></div>
   <label class="f">状態<select id="et"><option value="conf" ${it.st!=='tent'?'selected':''}>確定</option><option value="tent" ${it.st==='tent'?'selected':''}>調整中</option></select></label></div>
@@ -375,6 +377,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,[da
   if(b.id==='mconf'){const m=cur.slice(0,7),w=mInfo(m),v=D.v==='1';if(!await ask(v?mlab(m)+'のシフトを確定しますか？スタッフの画面が「確定」になります。':mlab(m)+'の確定を取り消して、調整中に戻しますか？'))return;save('saveMonth',[m,{from:w.from||'',to:w.to||'',confirmed:v}],v?'確定しました':'調整中に戻しました');return}
   if(b.id==='mtog'){showMeters=!showMeters;try{localStorage.setItem('shiftMeters',showMeters?'1':'0')}catch(_){}render();return}
   if(b.id==='reset'){if(!await ask('この日の手直しを消して、固定シフトから作り直しますか？'))return;save('deleteDay',[cur],'作り直しました');return}
+  if(b.id==='saveslot'){save('saveSlotUntil',[$('#slotuntil').value],'期間を保存しました');return}
+  if(b.id==='clrbtn'){const f=$('#clrfrom').value;if(!f){msg('日付を選んでください');return}const n=Object.keys(S.shifts).filter(d=>d>=f&&!S.shifts[d].conf).length;if(!await ask(`${md(f)}以降の未確定の日（保存済み${n}日分）を白紙に戻しますか？確定済みの日は残ります。元には戻せません。`))return;save('clearFrom',[f],'白紙に戻しました');return}
   if(b.id==='saveurl'){save('saveAppUrl',[$('#appurl').value]);return}
   if(b.id==='savepay'){const p=payCfg();const o={ranks:p.ranks.map((_,i)=>{const v=document.querySelector(`[data-rk="${i}"]`).value;return v?+v:''}),spRate:+$('#pspa').value||1300,otH:+$('#poth').value||8,otP:+$('#potp').value||0};save('savePay',[o]);return}
   if(D.cal){dayView(D.cal);return}
