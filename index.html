@@ -130,7 +130,7 @@ const daysOf=m=>Array.from({length:new Date(+m.slice(0,4),+m.slice(5),0).getDate
 const times=(a,b)=>{const r=[];for(let m=a;m<=b;m+=30)r.push(pad(Math.floor(m/60))+':'+pad(m%60));return r};
 const topt=(sel,a=360,b=1380)=>{const L=times(a,b);if(sel&&!L.includes(sel))L.unshift(sel);return L.map(t=>`<option ${t===sel?'selected':''}>${t}</option>`).join('')};
 /* 仕事ごとの選べる時間（分）と、選んだときの初期の時間 */
-const DR={'朝食':[420,720,'07:00','10:00'],'HK':[420,900,'10:00','15:00'],'昼食':[600,900,'10:00','15:00'],'だし巻き販売':[360,1380,'10:00','15:00'],'IN':[720,1200,'14:00','18:00'],'夕食':[960,1320,'18:00','22:00']};
+const DR={'朝食':[420,720,'07:00','10:00'],'HK':[420,900,'10:00','15:00'],'昼食':[600,900,'10:00','15:00'],'だし巻き販売':[360,1380,'10:00','15:00'],'IN':[720,1260,'14:00','18:00'],'夕食':[960,1320,'18:00','22:00']};
 const drOf=k=>DR[k]||[360,1380,'10:00','15:00'];
 const dopt=(k,sel)=>topt(sel,drOf(k)[0],drOf(k)[1]);
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
